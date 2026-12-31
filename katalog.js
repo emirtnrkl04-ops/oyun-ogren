@@ -9,6 +9,7 @@ for (const g in OYUN) OYUN[g].forEach((o, i) => ekle(+g, o[0], `orta.html#${g}-$
 [["Küme Avcısı","🔢"],["Grafik Eşleştir","📈"],["Üçgen Atölyesi","📐"],["Ölçek Ustası","🔍"],["Algoritma Sırala","🧠"],["Veri Kur","📊"],["Zar Deneyi","🎲"]]
   .forEach(([a, k], i) => ekle(9, a, `mat9.html#${i + 1}`, k));
 ekle(9, "Fonksiyon Laboratuvarı", "fonksiyon.html", "🧪");
+ekle(8, "3D Geometri Laboratuvarı", "geometri3d.html", "🧊");
 
 let secili = "";
 const renk = { 5: "#0d9488", 6: "#2563eb", 7: "#7c3aed", 8: "#db2777", 9: "#ea580c" };

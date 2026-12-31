@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3D Geometri Laboratuvarı</title><link rel="stylesheet" href="style.css?v=2">
+<style>main{max-width:720px;text-align:center}#sahne{height:55vh;min-height:300px;background:radial-gradient(#27468f,#08153a);border-radius:20px;touch-action:none;overflow:hidden}button{margin:4px}.sec{background:#f59e0b}label{display:block}input{display:block;margin:auto;width:min(100%,360px);height:44px}</style></head>
+<body><header><h1>3D Geometri Laboratuvarı</h1><a href="./" style="color:#fff">← Oyunu Öğren</a></header>
+<main><div id="secim"></div><div id="sahne"></div><p>Döndürmek için sürükle, yakınlaştırmak için iki parmak kullan.</p>
+<label><span id="ry"></span><input id="r" type="range" min="1" max="5" value="2"></label>
+<label id="hk"><span id="hy"></span><input id="h" type="range" min="1" max="8" value="4"></label>
+<h2 id="sonuc"></h2><div class="panel"><p>Küpün kenarı 2 katına çıkarsa hacmi kaç katına çıkar?</p><div id="soru"></div><p id="cevap" role="status"></p></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), P=Math.PI, kutu=$("sahne");
+if(!window.THREE){kutu.textContent="3D kütüphanesi yüklenemedi. Sayfayı yenile.";throw 0}
+const C={
+"Küp":{g:a=>new THREE.BoxGeometry(a,a,a),V:a=>a**3,A:a=>6*a*a,f:"V = a³ · A = 6a²"},
+"Silindir":{h:1,g:(r,h)=>new THREE.CylinderGeometry(r,r,h,40),V:(r,h)=>P*r*r*h,A:(r,h)=>2*P*r*(r+h),f:"V = πr²h · A = 2πr(r+h)"},
+"Koni":{h:1,g:(r,h)=>new THREE.ConeGeometry(r,h,40),V:(r,h)=>P*r*r*h/3,A:(r,h)=>P*r*(r+Math.hypot(r,h)),f:"V = πr²h/3 · A = πr(r+l)"},
+"Küre":{g:r=>new THREE.SphereGeometry(r,32,20),V:r=>4*P*r**3/3,A:r=>4*P*r*r,f:"V = 4πr³/3 · A = 4πr²"}};
+const sahne=new THREE.Scene(), kam=new THREE.PerspectiveCamera(45,1,.1,200), cizer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+cizer.setPixelRatio(Math.min(devicePixelRatio,2));kutu.append(cizer.domElement);
+const isik=new THREE.DirectionalLight(0xffffff,.8);isik.position.set(4,6,8);sahne.add(isik,new THREE.AmbientLight(0xffffff,.45));
+const grup=new THREE.Group();sahne.add(grup);grup.rotation.set(.4,.6,0);kam.position.z=15;
+let ad="Küp";
+const ciz=()=>cizer.render(sahne,kam);
+function boyut(){const w=kutu.clientWidth,h=kutu.clientHeight;cizer.setSize(w,h);kam.aspect=w/h;kam.updateProjectionMatrix();ciz()}
+function kur(){const c=C[ad],r=+$("r").value,h=+$("h").value,g=c.g(r,h);
+ grup.children.forEach(o=>{o.geometry.dispose();o.material.dispose()});grup.clear();
+ grup.add(new THREE.Mesh(g,new THREE.MeshPhongMaterial({color:0xffb000,transparent:true,opacity:.85})),
+  new THREE.LineSegments(new THREE.EdgesGeometry(g,ad==="Küre"?5:20),new THREE.LineBasicMaterial({color:0xffffff})));
+ $("hk").hidden=!c.h;$("ry").textContent=(ad==="Küp"?"Kenar a = ":"Yarıçap r = ")+r+" br";$("hy").textContent="Yükseklik h = "+h+" br";
+ $("sonuc").innerHTML=`Hacim ≈ ${c.V(r,h).toFixed(1)} br³<br>Yüzey alanı ≈ ${c.A(r,h).toFixed(1)} br²<br><small>${c.f}</small>`;ciz()}
+for(const n in C){const b=document.createElement("button");b.textContent=n;if(n===ad)b.className="sec";b.onclick=()=>{ad=n;[...$("secim").children].forEach(x=>x.className=x===b?"sec":"");kur()};$("secim").append(b)}
+[2,4,8].forEach(n=>{const b=document.createElement("button");b.textContent=n+" kat";b.onclick=()=>$("cevap").textContent=n===8?"✅ Doğru: (2a)³ = 8a³":"❌ Tekrar dene. Üç boyut da 2 katına çıkıyor.";$("soru").append(b)});
+const parmak=new Map();let ara=0;
+kutu.onpointerdown=e=>{kutu.setPointerCapture(e.pointerId);parmak.set(e.pointerId,e)};
+kutu.onpointerup=kutu.onpointercancel=e=>{parmak.delete(e.pointerId);ara=0};
+const yakin=z=>{kam.position.z=Math.max(8,Math.min(50,z))};
+kutu.onpointermove=e=>{const o=parmak.get(e.pointerId);if(!o)return;parmak.set(e.pointerId,e);
+ if(parmak.size===1){grup.rotation.y+=(e.clientX-o.clientX)*.01;grup.rotation.x+=(e.clientY-o.clientY)*.01}
+ else{const [a,b]=[...parmak.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(ara)yakin(kam.position.z*ara/d);ara=d}ciz()};
+kutu.onwheel=e=>{e.preventDefault();yakin(kam.position.z+e.deltaY*.02);ciz()};
+$("r").oninput=$("h").oninput=kur;addEventListener("resize",boyut);kur();boyut();
+</script></body></html>
