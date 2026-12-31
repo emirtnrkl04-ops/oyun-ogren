@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>9. Sınıf Fonksiyon Yazılımı — Doğrusal, Mutlak Değer ve Parçalı</title>
+  <style>
+    /* =====================================================================
+       GENEL TEMA VE DEĞİŞKENLER (Koyu Petrol Mavisi / Lacivert Tema)
+       ===================================================================== */
+    :root {
+      --bg-main: #0b1b26;
+      --bg-panel: #112635;
+      --bg-card-inner: #0e222f;
+      --bg-input: #1b3242;
+      --border-color: #244052;
+      --border-light: #315368;
+      --text-main: #eaf2f7;
+      --text-muted: #8aa7b9;
+      --accent-gold: #f5c842;
+      --accent-lime: #c4ef4d;
+      --accent-lime-glow: rgba(196, 239, 77, 0.72);
+      --accent-teal: #28d1b5;
+      --accent-teal-glow: rgba(40, 209, 181, 0.5);
+      --accent-coral: #ff6b6b;
+      --accent-sky: #38bdf8;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background: radial-gradient(circle at 20% 0%, #102a36 0%, #0b1b26 55%, #08151e 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 18px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =====================================================================
+       ÜST BAŞLIK, SEKMELER VE SES DÜĞMESİ
+       ===================================================================== */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-bar {
+      width: 4px;
+      height: 30px;
+      background: linear-gradient(180deg, #f9d968, #e0a822);
+      border-radius: 3px;
+      box-shadow: 0 0 12px rgba(245, 200, 66, 0.45);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .app-title {
+      font-size: clamp(1.12rem, 2vw, 1.45rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent-gold);
+    }
+
+    .app-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Üst Mod Sekmeleri */
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      padding: 5px;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .mode-tab:hover {
+      color: var(--text-main);
+      background-color: rgba(40, 209, 181, 0.08);
+    }
+
+    .mode-tab.active {
+      background-color: rgba(25, 76, 84, 0.78);
+      border-color: var(--accent-teal);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(40, 209, 181, 0.28);
+    }
+
+    .sound-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      white-space: nowrap;
+    }
+
+    .sound-toggle-btn:hover {
+      border-color: var(--accent-teal);
+      background-color: var(--bg-input);
+    }
+
+    .sound-toggle-btn.muted {
+      color: var(--text-muted);
+      border-color: var(--border-color);
+      opacity: 0.82;
+    }
+
+    /* =====================================================================
+       ANA İKİ SÜTUNLU YERLEŞİM
+       ===================================================================== */
+    .app-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 374px;
+      gap: 16px;
+      flex: 1;
+      min-height: 0;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+      }
+      body {
+        padding: 12px;
+      }
+      .mode-tabs {
+        width: 100%;
+        justify-content: center;
+        overflow-x: auto;
+      }
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    /* =====================================================================
+       SOL PANEL: GRAFİK ALANI, LEGEND VE ÖĞRETİCİ KUTU
+       ===================================================================== */
+    .graph-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .graph-canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 440px;
+      aspect-ratio: 800 / 560;
+      background: radial-gradient(circle at 50% 45%, #11303b 0%, #0d232f 68%, #091a24 100%);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #graphSvg {
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      display: block;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .status-badge {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #eaf7fa;
+      background: rgba(9, 24, 34, 0.78);
+      border: 1px solid rgba(40, 209, 181, 0.42);
+      padding: 6px 13px;
+      border-radius: 999px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      max-width: 72%;
+      text-align: right;
+    }
+
+    .fullscreen-btn {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background-color: rgba(11, 27, 38, 0.86);
+      border: 1px solid var(--border-light);
+      color: #eaf2f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .fullscreen-btn:hover {
+      border-color: var(--accent-teal);
+      color: var(--accent-teal);
+      transform: scale(1.06);
+    }
+
+    .graph-legend {
+      background-color: var(--bg-card-inner);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 11px 15px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: #b7cddb;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .legend-dash {
+      width: 26px;
+      height: 0;
+      border-top: 2px dashed #9ec0d4;
+    }
+
+    .legend-active-line {
+      width: 24px;
+      height: 3.5px;
+      background-color: var(--accent-teal);
+      border-radius: 2px;
+      box-shadow: 0 0 9px var(--accent-teal-glow);
+    }
+
+    .legend-formula {
+      color: #ffffff;
+      font-weight: 700;
+      font-style: italic;
+      font-size: 0.92rem;
+    }
+
+    .legend-desc {
+      color: var(--text-muted);
+    }
+
+    /* 9. Sınıf Öğretici Açıklama Kutusu */
+    .edu-callout {
+      background: linear-gradient(135deg, rgba(20, 56, 70, 0.58), rgba(14, 34, 47, 0.85));
+      border: 1px solid rgba(40, 209, 181, 0.35);
+      border-left: 4px solid var(--accent-gold);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .edu-callout-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      letter-spacing: 0.02em;
+    }
+
+    .edu-callout-text {
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: #d6e7f1;
+    }
+
+    /* =====================================================================
+       SAĞ PANEL: KONTROLLER VE ÖZELLİK KARTLARI
+       ===================================================================== */
+    .side-column {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #d7e7f2;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .select-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    select {
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: #f0f6fa;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 9px 34px 9px 12px;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:hover,
+    select:focus {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 2px rgba(40, 209, 181, 0.16);
+    }
+
+    .select-arrow {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: #b4cad8;
+    }
+
+    .source-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      margin-bottom: 10px;
+    }
+
+    .formula-inputs-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #e6f0f6;
+    }
+
+    .num-input {
+      width: 60px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 7px 5px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .num-input:focus {
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 0 2px rgba(40, 209, 181, 0.22);
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sliders-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .slider-box {
+      background-color: rgba(14, 34, 47, 0.65);
+      border: 1px solid rgba(49, 83, 104, 0.45);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .slider-label strong {
+      color: var(--accent-gold);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-teal);
+      cursor: pointer;
+    }
+
+    .piece-box {
+      background-color: rgba(14, 34, 47, 0.58);
+      border: 1px solid rgba(49, 83, 104, 0.55);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+
+    .piece-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+
+    .piece-box-header.p2 {
+      color: var(--accent-gold);
+    }
+
+    .inclusion-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      color: #eaf3f8;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .inclusion-btn.active {
+      border-color: var(--accent-teal);
+      background-color: rgba(40, 209, 181, 0.18);
+      color: #ffffff;
+    }
+
+    .domain-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .domain-label {
+      font-size: 0.86rem;
+      color: #b7cddb;
+      white-space: nowrap;
+    }
+
+    .domain-select-wrap {
+      width: 126px;
+    }
+
+    .domain-select-wrap select {
+      padding: 7px 28px 7px 12px;
+      font-size: 0.88rem;
+    }
+
+    .range-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(36, 64, 82, 0.7);
+    }
+
+    .range-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      text-align: right;
+    }
+
+    /* Kontrol Butonları */
+    .control-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-light);
+      color: #d6e6f0;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: #4f7994;
+      background-color: #213c4e;
+      color: #ffffff;
+    }
+
+    .ctrl-btn.playing {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+      box-shadow: 0 0 12px rgba(245, 200, 66, 0.25);
+    }
+
+    .ctrl-btn.teal-active {
+      background-color: rgba(25, 76, 84, 0.62);
+      border: 1.5px solid var(--accent-teal);
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(40, 209, 181, 0.35);
+    }
+
+    /* Nitel Özellikler Listesi */
+    .properties-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-top: 1px solid rgba(36, 64, 82, 0.72);
+      padding-top: 11px;
+    }
+
+    .prop-formula-display {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 2px;
+      line-height: 1.35;
+    }
+
+    .prop-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(49, 83, 104, 0.4);
+      background-color: rgba(14, 34, 47, 0.45);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .prop-item:hover {
+      background-color: rgba(27, 50, 66, 0.72);
+      border-color: rgba(40, 209, 181, 0.45);
+    }
+
+    .prop-item.active {
+      background-color: rgba(20, 56, 70, 0.85);
+      border-color: var(--accent-teal);
+      box-shadow: 0 0 12px rgba(40, 209, 181, 0.22);
+    }
+
+    .prop-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #7ca0b5;
+      margin-bottom: 2px;
+    }
+
+    .prop-item.active .prop-label {
+      color: var(--accent-teal);
+    }
+
+    .prop-value {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #eaf3f8;
+      line-height: 1.35;
+    }
+
+    .sign-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .sign-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #e2edf4;
+      background-color: rgba(11, 27, 38, 0.55);
+      border: 1.5px solid rgba(49, 83, 104, 0.6);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .sign-chip:hover {
+      border-color: var(--accent-teal);
+    }
+
+    .sign-chip.active-pos {
+      border-color: var(--accent-lime);
+      color: var(--accent-lime);
+      background-color: rgba(196, 239, 77, 0.14);
+      box-shadow: 0 0 10px rgba(196, 239, 77, 0.28);
+    }
+
+    .sign-chip.active-neg {
+      border-color: var(--accent-coral);
+      color: var(--accent-coral);
+      background-color: rgba(255, 107, 107, 0.14);
+      box-shadow: 0 0 10px rgba(255, 107, 107, 0.28);
+    }
+
+    .quant-section {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(36, 64, 82, 0.8);
+    }
+
+    .quant-header-title {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      margin-bottom: 8px;
+    }
+
+    .quant-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .quant-item {
+      background-color: rgba(14, 34, 47, 0.72);
+      border: 1px solid rgba(49, 83, 104, 0.55);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .quant-item:hover {
+      border-color: rgba(40, 209, 181, 0.55);
+      background-color: rgba(20, 56, 70, 0.65);
+    }
+
+    .quant-item.active {
+      border-color: var(--accent-teal);
+      background-color: rgba(20, 56, 70, 0.88);
+      box-shadow: 0 0 12px rgba(40, 209, 181, 0.24);
+    }
+
+    .quant-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+
+    .quant-name {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: #d6e8f2;
+    }
+
+    .quant-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-teal);
+    }
+
+    .quant-desc {
+      font-size: 0.73rem;
+      line-height: 1.38;
+      color: #93b2c4;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.42); opacity: 0.25; }
+      100% { transform: scale(1); opacity: 0.9; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 1.7s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Başlık, 9. Sınıf Sekmeleri ve Ses Düğmesi -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="header-bar"></div>
+      <div class="title-group">
+        <h1 class="app-title" id="mainAppTitle">Doğrusal Fonksiyon Yazılımı</h1>
+        <span class="app-subtitle">9. Sınıf Türkiye Yüzyılı Maarif Modeli • İnteraktif Grafik Laboratuvarı</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Fonksiyon türleri">
+      <button type="button" class="mode-tab active" data-mode="linear" role="tab" aria-selected="true">Doğrusal</button>
+      <button type="button" class="mode-tab" data-mode="abs" role="tab" aria-selected="false">Mutlak Değer</button>
+      <button type="button" class="mode-tab" data-mode="piecewise" role="tab" aria-selected="false">Parçalı Fonksiyon</button>
+    </nav>
+
+    <button type="button" class="sound-toggle-btn" id="soundToggleBtn" aria-label="Sesi aç veya kapat">
+      <svg id="soundIconOn" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="soundIconOff" style="display:none;" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+      <span id="soundBtnText">Ses Açık</span>
+    </button>
+  </header>
+
+  <!-- Ana Yerleşim -->
+  <main class="app-layout">
+    <!-- Sol Panel: Grafik Alanı -->
+    <section class="panel graph-panel" aria-label="Koordinat Düzlemi">
+      <div class="graph-canvas-wrap" id="graphContainer">
+        <div class="status-badge" id="statusBadge">f(x) = x</div>
+
+        <svg id="graphSvg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <filter id="limeGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="4.5" result="blur1" />
+              <feGaussianBlur stdDeviation="9" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="tealGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <filter id="goldGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+
+            <marker id="axisArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b9d1df" />
+            </marker>
+
+            <marker id="refArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#9ec0d4" />
+            </marker>
+
+            <marker id="activeLineArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#28d1b5" />
+            </marker>
+
+            <marker id="goldLineArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#f5c842" />
+            </marker>
+
+            <linearGradient id="posShadeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c4ef4d" stop-opacity="0.04" />
+              <stop offset="100%" stop-color="#c4ef4d" stop-opacity="0.16" />
+            </linearGradient>
+
+            <linearGradient id="negShadeGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ff6b6b" stop-opacity="0.16" />
+              <stop offset="100%" stop-color="#ff6b6b" stop-opacity="0.04" />
+            </linearGradient>
+
+            <clipPath id="plotClip">
+              <rect x="44" y="30" width="712" height="500" rx="6" />
+            </clipPath>
+          </defs>
+
+          <g id="shadingLayer" clip-path="url(#plotClip)"></g>
+          <g id="gridLayer"></g>
+          <g id="axesLayer"></g>
+          <g id="refLineLayer" clip-path="url(#plotClip)"></g>
+          <g id="activeLineLayer" clip-path="url(#plotClip)"></g>
+          <g id="highlightLayer"></g>
+          <g id="labelsLayer"></g>
+        </svg>
+
+        <button type="button" class="fullscreen-btn" id="fullscreenBtn" title="Tam Ekran">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Alt Gösterge (Legend) -->
+      <div class="graph-legend">
+        <div class="legend-item" id="refLegendItem">
+          <span class="legend-dash"></span>
+          <span>Referans</span>
+          <span class="legend-formula" id="refLegendFormula">y = x</span>
+          <span class="legend-desc" id="refLegendDesc">Doğrusal referans fonksiyonu</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-active-line"></span>
+          <span class="legend-formula" id="activeLegendFormula" style="color: #28d1b5;">f(x) = x</span>
+          <span class="legend-desc">Aktif fonksiyon</span>
+        </div>
+      </div>
+
+      <!-- 9. Sınıf Öğretici Açıklama Kutusu -->
+      <div class="edu-callout" id="eduCallout">
+        <div class="edu-callout-title" id="eduCalloutTitle">9. Sınıf Maarif Modeli Notu • Doğrusal Fonksiyon</div>
+        <div class="edu-callout-text" id="eduCalloutText">
+          Doğrusal fonksiyonlarda değişim oranı (eğim m = a) sabittir. a &gt; 0 ise fonksiyon artan, a &lt; 0 ise azalan, a = 0 ise sabit fonksiyondur. a ≠ 0 olan her doğrusal fonksiyon birebirdir.
+        </div>
+      </div>
+    </section>
+
+    <!-- Sağ Panel -->
+    <aside class="side-column">
+      <!-- 1. Fonksiyon Ayarları Kartı -->
+      <section class="panel">
+        <h2 class="card-title" id="cardModeTitle">Doğrusal Fonksiyon</h2>
+
+        <!-- A) Doğrusal Kontroller -->
+        <div id="linearControls">
+          <div class="select-wrap">
+            <select id="presetSelect" aria-label="Hazır doğrusal fonksiyon seç">
+              <option value="1,0">f(x) = x</option>
+              <option value="2,1">f(x) = 2x + 1</option>
+              <option value="-1,2">f(x) = −x + 2</option>
+              <option value="0.5,-1">f(x) = 0.5x − 1</option>
+              <option value="0,3">f(x) = 3 (Sabit)</option>
+              <option value="custom">Özel Doğrusal Fonksiyon</option>
+            </select>
+            <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </div>
+
+          <p class="source-note">Kural: f(x) = ax + b</p>
+
+          <div class="formula-inputs-row">
+            <span>f(x) =</span>
+            <input type="number" id="inputA" class="num-input" step="0.5" value="1" aria-label="a katsayısı" />
+            <span>x +</span>
+            <input type="number" id="inputB" class="num-input" step="0.5" value="0" aria-label="b sabit terimi" />
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-box">
+              <div class="slider-label"><span>Eğim (a)</span><strong id="sliderAVal">1</strong></div>
+              <input type="range" id="sliderA" min="-4" max="4" step="0.5" value="1" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label"><span>Sabit (b)</span><strong id="sliderBVal">0</strong></div>
+              <input type="range" id="sliderB" min="-4" max="4" step="0.5" value="0" />
+            </div>
+          </div>
+
+          <div class="domain-row">
+            <span class="domain-label">Tanım kümesi</span>
+            <div class="select-wrap domain-select-wrap">
+              <select id="domainSelect" aria-label="Tanım kümesi seç">
+                <option value="R">ℝ</option>
+                <option value="[0,inf)">[0, ∞)</option>
+                <option value="(-inf,0]">(−∞, 0]</option>
+                <option value="[-4,4]">[−4, 4]</option>
+                <option value="[-2,4]">[−2, 4]</option>
+              </select>
+              <span class="select-arrow"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- B) Mutlak Değer Kontrolleri -->
+        <div id="absControls" class="hidden">
+          <div class="select-wrap">
+            <select id="absPresetSelect" aria-label="Hazır mutlak değer fonksiyonu">
+              <option value="1,0,0">f(x) = |x|</option>
+              <option value="1,2,-1">f(x) = |x − 2| − 1</option>
+              <option value="-1,1,3">f(x) = −|x − 1| + 3</option>
+              <option value="2,-1,-2">f(x) = 2|x + 1| − 2</option>
+              <option value="custom">Özel Mutlak Değer</option>
+            </select>
+            <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </div>
+
+          <p class="source-note">Kural: f(x) = a|x − h| + k • Tepe noktası V(h, k)</p>
+
+          <div class="formula-inputs-row">
+            <span>f(x) =</span>
+            <input type="number" id="absInputA" class="num-input" step="0.5" value="1" aria-label="a katsayısı" />
+            <span>|x −</span>
+            <input type="number" id="absInputH" class="num-input" step="0.5" value="0" aria-label="h değeri" />
+            <span>| +</span>
+            <input type="number" id="absInputK" class="num-input" step="0.5" value="0" aria-label="k değeri" />
+          </div>
+
+          <div class="sliders-grid-3">
+            <div class="slider-box">
+              <div class="slider-label"><span>a</span><strong id="absSliderAVal">1</strong></div>
+              <input type="range" id="absSliderA" min="-3" max="3" step="0.5" value="1" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label"><span>h</span><strong id="absSliderHVal">0</strong></div>
+              <input type="range" id="absSliderH" min="-4" max="4" step="0.5" value="0" />
+            </div>
+            <div class="slider-box">
+              <div class="slider-label"><span>k</span><strong id="absSliderKVal">0</strong></div>
+              <input type="range" id="absSliderK" min="-4" max="4" step="0.5" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- C) Parçalı Fonksiyon Kontrolleri -->
+        <div id="piecewiseControls" class="hidden">
+          <div class="select-wrap" style="margin-bottom: 10px;">
+            <select id="pwPresetSelect" aria-label="Hazır parçalı fonksiyon">
+              <option value="1,0,-1,2,0,0">Sıçramalı: x (x &lt; 0), −x+2 (x ≥ 0)</option>
+              <option value="1,1,-1,3,1,0">Sürekli: x+1 (x &lt; 1), −x+3 (x ≥ 1)</option>
+              <option value="0,-2,1,0,1,0">Basamak: −2 (x &lt; 1), x (x ≥ 1)</option>
+              <option value="0.5,1,0.5,-1,0,1">Parçalı Artan: 0.5x+1 (x ≤ 0), 0.5x−1 (x &gt; 0)</option>
+              <option value="custom">Özel Parçalı Fonksiyon</option>
+            </select>
+            <span class="select-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+          </div>
+
+          <div class="slider-box" style="margin-bottom: 8px;">
+            <div class="slider-label"><span>Kritik Nokta (x = c)</span><strong id="pwSliderCVal">0</strong></div>
+            <input type="range" id="pwSliderC" min="-3" max="3" step="0.5" value="0" />
+          </div>
+
+          <div class="piece-box">
+            <div class="piece-box-header">
+              <span>1. Parça (Sol)</span>
+              <button type="button" class="inclusion-btn" id="pwIncludeLeftBtn">x &lt; c (Açık ○)</button>
+            </div>
+            <div class="sliders-grid" style="margin-bottom: 0;">
+              <div class="slider-box">
+                <div class="slider-label"><span>m₁</span><strong id="pwM1Val">1</strong></div>
+                <input type="range" id="pwM1" min="-3" max="3" step="0.5" value="1" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label"><span>n₁</span><strong id="pwN1Val">0</strong></div>
+                <input type="range" id="pwN1" min="-4" max="4" step="0.5" value="0" />
+              </div>
+            </div>
+          </div>
+
+          <div class="piece-box">
+            <div class="piece-box-header p2">
+              <span>2. Parça (Sağ)</span>
+              <button type="button" class="inclusion-btn active" id="pwIncludeRightBtn">x ≥ c (Kapalı ●)</button>
+            </div>
+            <div class="sliders-grid" style="margin-bottom: 0;">
+              <div class="slider-box">
+                <div class="slider-label"><span>m₂</span><strong id="pwM2Val">−1</strong></div>
+                <input type="range" id="pwM2" min="-3" max="3" step="0.5" value="-1" />
+              </div>
+              <div class="slider-box">
+                <div class="slider-label"><span>n₂</span><strong id="pwN2Val">2</strong></div>
+                <input type="range" id="pwN2" min="-4" max="4" step="0.5" value="2" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="range-display-row">
+          <span class="domain-label">Görüntü kümesi</span>
+          <span class="range-value" id="rangeDisplayTop">ℝ</span>
+        </div>
+      </section>
+
+      <!-- 2. Kontroller ve Özellikler Kartı -->
+      <section class="panel">
+        <div class="control-buttons">
+          <button type="button" class="ctrl-btn" id="playStepsBtn">
+            <svg id="playIcon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            <span id="playBtnText">Adımları oynat</span>
+          </button>
+
+          <button type="button" class="ctrl-btn" id="clearStageBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+            <span>Aşamaları kapat</span>
+          </button>
+
+          <button type="button" class="ctrl-btn teal-active" id="showPropsBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="18" x2="14" y2="18"></line></svg>
+            <span>Özellikler</span>
+          </button>
+        </div>
+
+        <div id="propertiesWrapper">
+          <!-- Dinamik Nitel Özellikler -->
+          <div class="properties-list" id="dynamicPropsList"></div>
+
+          <!-- Dinamik Nicel Özellikler (Sadece Doğrusal ve Mutlak Değer için) -->
+          <div class="quant-section" id="quantSection">
+            <div class="quant-header-title" id="quantHeaderTitle">Nicel Özellikler ve Anlamları</div>
+            <div class="quant-list" id="dynamicQuantList"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      /* =====================================================================
+         1. SABİTLER VE KOORDİNAT EŞLEME (viewBox: 0 0 800 560)
+         ===================================================================== */
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const SVG_W = 800, SVG_H = 560;
+      const PAD_LEFT = 44, PAD_RIGHT = 44, PAD_TOP = 30, PAD_BOTTOM = 30;
+      const PLOT_W = SVG_W - PAD_LEFT - PAD_RIGHT;
+      const PLOT_H = SVG_H - PAD_TOP - PAD_BOTTOM;
+      const X_MIN = -7, X_MAX = 7, Y_MIN = -5, Y_MAX = 5;
+
+      function mapX(x) { return PAD_LEFT + ((x - X_MIN) / (X_MAX - X_MIN)) * PLOT_W; }
+      function mapY(y) { return PAD_TOP + ((Y_MAX - y) / (Y_MAX - Y_MIN)) * PLOT_H; }
+
+      function createSvgEl(tag, attrs) {
+        const el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+        }
+        return el;
+      }
+
+      /* =====================================================================
+         2. DOM REFERANSLARI
+         ===================================================================== */
+      const shadingLayer = document.getElementById("shadingLayer");
+      const gridLayer = document.getElementById("gridLayer");
+      const axesLayer = document.getElementById("axesLayer");
+      const refLineLayer = document.getElementById("refLineLayer");
+      const activeLineLayer = document.getElementById("activeLineLayer");
+      const highlightLayer = document.getElementById("highlightLayer");
+      const labelsLayer = document.getElementById("labelsLayer");
+
+      const mainAppTitle = document.getElementById("mainAppTitle");
+      const cardModeTitle = document.getElementById("cardModeTitle");
+      const statusBadge = document.getElementById("statusBadge");
+      const refLegendFormula = document.getElementById("refLegendFormula");
+      const refLegendDesc = document.getElementById("refLegendDesc");
+      const activeLegendFormula = document.getElementById("activeLegendFormula");
+      const eduCalloutTitle = document.getElementById("eduCalloutTitle");
+      const eduCalloutText = document.getElementById("eduCalloutText");
+      const rangeDisplayTop = document.getElementById("rangeDisplayTop");
+
+      const modeTabs = document.querySelectorAll(".mode-tab");
+      const linearControls = document.getElementById("linearControls");
+      const absControls = document.getElementById("absControls");
+      const piecewiseControls = document.getElementById("piecewiseControls");
+
+      // Doğrusal
+      const presetSelect = document.getElementById("presetSelect");
+      const inputA = document.getElementById("inputA");
+      const inputB = document.getElementById("inputB");
+      const sliderA = document.getElementById("sliderA");
+      const sliderB = document.getElementById("sliderB");
+      const sliderAVal = document.getElementById("sliderAVal");
+      const sliderBVal = document.getElementById("sliderBVal");
+      const domainSelect = document.getElementById("domainSelect");
+
+      // Mutlak Değer
+      const absPresetSelect = document.getElementById("absPresetSelect");
+      const absInputA = document.getElementById("absInputA");
+      const absInputH = document.getElementById("absInputH");
+      const absInputK = document.getElementById("absInputK");
+      const absSliderA = document.getElementById("absSliderA");
+      const absSliderH = document.getElementById("absSliderH");
+      const absSliderK = document.getElementById("absSliderK");
+      const absSliderAVal = document.getElementById("absSliderAVal");
+      const absSliderHVal = document.getElementById("absSliderHVal");
+      const absSliderKVal = document.getElementById("absSliderKVal");
+
+      // Parçalı
+      const pwPresetSelect = document.getElementById("pwPresetSelect");
+      const pwSliderC = document.getElementById("pwSliderC");
+      const pwSliderCVal = document.getElementById("pwSliderCVal");
+      const pwM1 = document.getElementById("pwM1");
+      const pwN1 = document.getElementById("pwN1");
+      const pwM2 = document.getElementById("pwM2");
+      const pwN2 = document.getElementById("pwN2");
+      const pwM1Val = document.getElementById("pwM1Val");
+      const pwN1Val = document.getElementById("pwN1Val");
+      const pwM2Val = document.getElementById("pwM2Val");
+      const pwN2Val = document.getElementById("pwN2Val");
+      const pwIncludeLeftBtn = document.getElementById("pwIncludeLeftBtn");
+      const pwIncludeRightBtn = document.getElementById("pwIncludeRightBtn");
+
+      const dynamicPropsList = document.getElementById("dynamicPropsList");
+      const quantSection = document.getElementById("quantSection");
+      const quantHeaderTitle = document.getElementById("quantHeaderTitle");
+      const dynamicQuantList = document.getElementById("dynamicQuantList");
+      const propertiesWrapper = document.getElementById("propertiesWrapper");
+
+      const playStepsBtn = document.getElementById("playStepsBtn");
+      const playBtnText = document.getElementById("playBtnText");
+      const playIcon = document.getElementById("playIcon");
+      const clearStageBtn = document.getElementById("clearStageBtn");
+      const showPropsBtn = document.getElementById("showPropsBtn");
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      const soundIconOn = document.getElementById("soundIconOn");
+      const soundIconOff = document.getElementById("soundIconOff");
+      const soundBtnText = document.getElementById("soundBtnText");
+      const fullscreenBtn = document.getElementById("fullscreenBtn");
+      const graphContainer = document.getElementById("graphContainer");
+
+      /* =====================================================================
+         3. UYGULAMA DURUMU (STATE)
+         ===================================================================== */
+      const state = {
+        mode: "linear", // "linear" | "abs" | "piecewise"
+        // Doğrusal
+        a: 1, b: 0, domainKey: "R",
+        // Mutlak Değer
+        absA: 1, absH: 0, absK: 0,
+        // Parçalı
+        pwC: 0, pwM1: 1, pwN1: 0, pwM2: -1, pwN2: 2, pwIncludeSide: "right", // "left" | "right"
+        // Ortak
+        activeFeature: null,
+        propsVisible: true,
+        soundEnabled: true,
+        isPlaying: false,
+        playTimer: null,
+        animFrame: null
+      };
+
+      /* =====================================================================
+         4. WEB AUDIO API (Ses Efektleri)
+         ===================================================================== */
+      let audioCtx = null;
+
+      function ensureAudioCtx() {
+        try {
+          if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+        } catch (err) {}
+      }
+
+      function playClickTone(freqStart, freqEnd) {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freqStart || 520, now);
+        osc.frequency.exponentialRampToValueAtTime(freqEnd || 340, now + 0.055);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      function playChime() {
+        if (!state.soundEnabled) return;
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        [523.25, 659.25].forEach(function (freq, idx) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          const start = now + idx * 0.06;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.055, start + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + 0.3);
+        });
+      }
+
+      /* =====================================================================
+         5. MATEMATİKSEL YARDIMCILAR
+         ===================================================================== */
+      function fmt(n) {
+        if (!Number.isFinite(n)) return n > 0 ? "∞" : "−∞";
+        if (Math.abs(n) < 1e-9) return "0";
+        const r = Math.round(n * 100) / 100;
+        return Number.isInteger(r) ? String(r) : String(r).replace("-", "−");
+      }
+
+      function fmtLinearExpr(m, n) {
+        if (Math.abs(m) < 1e-9) return fmt(n);
+        let mPart = Math.abs(m - 1) < 1e-9 ? "x" : (Math.abs(m + 1) < 1e-9 ? "−x" : fmt(m) + "x");
+        if (Math.abs(n) < 1e-9) return mPart;
+        return mPart + (n > 0 ? " + " : " − ") + fmt(Math.abs(n));
+      }
+
+      function formatLinearFormula(a, b) {
+        return "f(x) = " + fmtLinearExpr(a, b);
+      }
+
+      function formatAbsFormula(a, h, k) {
+        if (Math.abs(a) < 1e-9) return "f(x) = " + fmt(k);
+        const aStr = Math.abs(a - 1) < 1e-9 ? "" : (Math.abs(a + 1) < 1e-9 ? "−" : fmt(a));
+        const inner = Math.abs(h) < 1e-9 ? "|x|" : "|x " + (h > 0 ? "− " : "+ ") + fmt(Math.abs(h)) + "|";
+        const kStr = Math.abs(k) < 1e-9 ? "" : (k > 0 ? " + " : " − ") + fmt(Math.abs(k));
+        return "f(x) = " + aStr + inner + kStr;
+      }
+
+      function getDomainBounds(key) {
+        switch (key) {
+          case "[0,inf)": return { min: 0, max: Infinity, minC: true, maxC: false, label: "[0, ∞)" };
+          case "(-inf,0]": return { min: -Infinity, max: 0, minC: false, maxC: true, label: "(−∞, 0]" };
+          case "[-4,4]": return { min: -4, max: 4, minC: true, maxC: true, label: "[−4, 4]" };
+          case "[-2,4]": return { min: -2, max: 4, minC: true, maxC: true, label: "[−2, 4]" };
+          default: return { min: -Infinity, max: Infinity, minC: false, maxC: false, label: "ℝ" };
+        }
+      }
+
+      function formatInterval(lo, hi, loC, hiC) {
+        if (lo === -Infinity && hi === Infinity) return "ℝ";
+        const l = lo === -Infinity ? "(" : (loC ? "[" : "(");
+        const r = hi === Infinity ? ")" : (hiC ? "]" : ")");
+        return l + fmt(lo) + ", " + fmt(hi) + r;
+      }
+
+      function evalFunc(x) {
+        if (state.mode === "linear") return state.a * x + state.b;
+        if (state.mode === "abs") return state.absA * Math.abs(x - state.absH) + state.absK;
+        if (state.pwIncludeSide === "left") {
+          return x <= state.pwC ? state.pwM1 * x + state.pwN1 : state.pwM2 * x + state.pwN2;
+        }
+        return x < state.pwC ? state.pwM1 * x + state.pwN1 : state.pwM2 * x + state.pwN2;
+      }
+
+      function computeLinearRange(a, b, dom) {
+        if (Math.abs(a) < 1e-9) return { min: b, max: b, minC: true, maxC: true, label: "{" + fmt(b) + "}" };
+        const f = function (x) {
+          if (x === Infinity) return a > 0 ? Infinity : -Infinity;
+          if (x === -Infinity) return a > 0 ? -Infinity : Infinity;
+          return a * x + b;
+        };
+        const y1 = f(dom.min), y2 = f(dom.max);
+        return y1 <= y2
+          ? { min: y1, max: y2, minC: dom.minC, maxC: dom.maxC, label: formatInterval(y1, y2, dom.minC, dom.maxC) }
+          : { min: y2, max: y1, minC: dom.maxC, maxC: dom.minC, label: formatInterval(y2, y1, dom.maxC, dom.minC) };
+      }
+
+      function computeLinearSigns(a, b, dom) {
+        if (Math.abs(a) < 1e-9) {
+          if (b > 0) return { pos: [{ min: dom.min, max: dom.max, minC: dom.minC, maxC: dom.maxC }], neg: [] };
+          if (b < 0) return { pos: [], neg: [{ min: dom.min, max: dom.max, minC: dom.minC, maxC: dom.maxC }] };
+          return { pos: [], neg: [] };
+        }
+        const root = -b / a;
+        function intersect(iMin, iMax, iMinC, iMaxC) {
+          const lo = Math.max(dom.min, iMin), hi = Math.min(dom.max, iMax);
+          const loC = lo === dom.min && lo === iMin ? (dom.minC && iMinC) : (lo === dom.min ? dom.minC : iMinC);
+          const hiC = hi === dom.max && hi === iMax ? (dom.maxC && iMaxC) : (hi === dom.max ? dom.maxC : iMaxC);
+          if (lo > hi || (Math.abs(lo - hi) < 1e-9 && !(loC && hiC))) return null;
+          return { min: lo, max: hi, minC: loC, maxC: hiC };
+        }
+        const pos = a > 0 ? intersect(root, Infinity, false, false) : intersect(-Infinity, root, false, false);
+        const neg = a > 0 ? intersect(-Infinity, root, false, false) : intersect(root, Infinity, false, false);
+        return { pos: pos ? [pos] : [], neg: neg ? [neg] : [] };
+      }
+
+      function getCurrentPlaySequence() {
+        if (state.mode === "linear") {
+          return ["domain", "range", "zero", "sign-pos", "sign-neg", "mono", "one-to-one", "q-slope", "q-yintercept", "q-xintercept", "q-rate"];
+        }
+        if (state.mode === "abs") {
+          return ["domain", "range", "abs-vertex", "abs-sym", "zero", "sign-pos", "sign-neg", "mono", "one-to-one"];
+        }
+        return ["domain", "range", "pw-boundary", "pw-continuity", "zero", "sign-pos", "sign-neg", "one-to-one"];
+      }
+
+      /* =====================================================================
+         6. SABİT IZGARA VE EKSEN ÇİZİMİ
+         ===================================================================== */
+      function drawStaticGrid() {
+        gridLayer.innerHTML = "";
+        axesLayer.innerHTML = "";
+
+        for (let x = -6; x <= 6; x++) {
+          const sx = mapX(x);
+          gridLayer.appendChild(createSvgEl("line", {
+            x1: sx, y1: PAD_TOP, x2: sx, y2: SVG_H - PAD_BOTTOM,
+            stroke: x % 2 === 0 ? "#1b3d4c" : "#142f3b",
+            "stroke-width": x % 2 === 0 ? "1" : "0.7"
+          }));
+        }
+
+        for (let y = -4; y <= 4; y++) {
+          const sy = mapY(y);
+          gridLayer.appendChild(createSvgEl("line", {
+            x1: PAD_LEFT, y1: sy, x2: SVG_W - PAD_RIGHT, y2: sy,
+            stroke: y % 2 === 0 ? "#1b3d4c" : "#142f3b",
+            "stroke-width": y % 2 === 0 ? "1" : "0.7"
+          }));
+        }
+
+        const y0 = mapY(0), x0 = mapX(0);
+
+        axesLayer.appendChild(createSvgEl("line", {
+          x1: PAD_LEFT - 10, y1: y0, x2: SVG_W - PAD_RIGHT + 18, y2: y0,
+          stroke: "#b9d1df", "stroke-width": "1.7", "marker-end": "url(#axisArrow)"
+        }));
+        axesLayer.appendChild(createSvgEl("line", {
+          x1: x0, y1: SVG_H - PAD_BOTTOM + 12, x2: x0, y2: PAD_TOP - 16,
+          stroke: "#b9d1df", "stroke-width": "1.7", "marker-end": "url(#axisArrow)"
+        }));
+
+        const xLbl = createSvgEl("text", { x: SVG_W - PAD_RIGHT + 12, y: y0 - 12, fill: "#e6f2f8", "font-size": "15", "font-weight": "700" });
+        xLbl.textContent = "x";
+        axesLayer.appendChild(xLbl);
+
+        const yLbl = createSvgEl("text", { x: x0 + 14, y: PAD_TOP - 8, fill: "#e6f2f8", "font-size": "15", "font-weight": "700" });
+        yLbl.textContent = "y";
+        axesLayer.appendChild(yLbl);
+
+        for (let val = -6; val <= 6; val++) {
+          if (val === 0) continue;
+          const sx = mapX(val);
+          axesLayer.appendChild(createSvgEl("line", { x1: sx, y1: y0 - 3, x2: sx, y2: y0 + 3, stroke: "#9cb9ca", "stroke-width": "1.2" }));
+          const t = createSvgEl("text", { x: sx, y: y0 + 18, fill: "#8fb0c2", "font-size": "12", "text-anchor": "middle" });
+          t.textContent = String(val).replace("-", "−");
+          axesLayer.appendChild(t);
+        }
+
+        for (let val = -4; val <= 4; val++) {
+          if (val === 0) continue;
+          const sy = mapY(val);
+          axesLayer.appendChild(createSvgEl("line", { x1: x0 - 3, y1: sy, x2: x0 + 3, y2: sy, stroke: "#9cb9ca", "stroke-width": "1.2" }));
+          const t = createSvgEl("text", { x: x0 - 10, y: sy + 4, fill: "#8fb0c2", "font-size": "12", "text-anchor": "end" });
+          t.textContent = String(val).replace("-", "−");
+          axesLayer.appendChild(t);
+        }
+
+        const originT = createSvgEl("text", { x: x0 - 10, y: y0 + 17, fill: "#8fb0c2", "font-size": "12", "text-anchor": "end" });
+        originT.textContent = "0";
+        axesLayer.appendChild(originT);
+      }
+
+      /* =====================================================================
+         7. ANİMASYON YÖNETİMİ
+         ===================================================================== */
+      function stopAnimation() {
+        if (state.animFrame) {
+          cancelAnimationFrame(state.animFrame);
+          state.animFrame = null;
+        }
+      }
+
+      function stopPlaying() {
+        state.isPlaying = false;
+        if (state.playTimer) {
+          clearInterval(state.playTimer);
+          state.playTimer = null;
+        }
+        playStepsBtn.classList.remove("playing");
+        playBtnText.textContent = "Adımları oynat";
+        playIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+      }
+
+      /* =====================================================================
+         8. ÖZELLİK LİSTELERİNİ DİNAMİK OLUŞTURMA
+         ===================================================================== */
+      function selectFeature(key) {
+        stopPlaying();
+        state.activeFeature = state.activeFeature === key ? null : key;
+        if (state.activeFeature === "one-to-one" || state.activeFeature === "abs-vertex" || state.activeFeature === "pw-continuity") {
+          playChime();
+        } else {
+          playClickTone(560, 360);
+        }
+        updateAll();
+      }
+
+      function makePropItem(key, label, value) {
+        const div = document.createElement("div");
+        div.className = "prop-item" + (state.activeFeature === key ? " active" : "");
+        div.innerHTML = '<div class="prop-label">' + label + '</div><div class="prop-value">' + value + '</div>';
+        div.addEventListener("click", function () { selectFeature(key); });
+        return div;
+      }
+
+      function makeSignItem(posText, negText) {
+        const div = document.createElement("div");
+        div.className = "prop-item";
+        div.style.cursor = "default";
+        const lbl = document.createElement("div");
+        lbl.className = "prop-label";
+        lbl.textContent = "İŞARETİ";
+        div.appendChild(lbl);
+
+        const chips = document.createElement("div");
+        chips.className = "sign-chips";
+
+        const cPos = document.createElement("button");
+        cPos.type = "button";
+        cPos.className = "sign-chip" + (state.activeFeature === "sign-pos" ? " active-pos" : "");
+        cPos.textContent = "+ : " + posText;
+        cPos.addEventListener("click", function (e) { e.stopPropagation(); selectFeature("sign-pos"); });
+
+        const cNeg = document.createElement("button");
+        cNeg.type = "button";
+        cNeg.className = "sign-chip" + (state.activeFeature === "sign-neg" ? " active-neg" : "");
+        cNeg.textContent = "− : " + negText;
+        cNeg.addEventListener("click", function (e) { e.stopPropagation(); selectFeature("sign-neg"); });
+
+        chips.appendChild(cPos);
+        chips.appendChild(cNeg);
+        div.appendChild(chips);
+        return div;
+      }
+
+      function makeQuantItem(key, name, val, desc) {
+        const div = document.createElement("div");
+        div.className = "quant-item" + (state.activeFeature === key ? " active" : "");
+        div.innerHTML =
+          '<div class="quant-top-row"><span class="quant-name">' + name + '</span><span class="quant-val">' + val + '</span></div>' +
+          '<div class="quant-desc">' + desc + '</div>';
+        div.addEventListener("click", function () { selectFeature(key); });
+        return div;
+      }
+
+      /* =====================================================================
+         9. ANA GÜNCELLEME (ÜÇ MOD İÇİN)
+         ===================================================================== */
+      function updateAll() {
+        stopAnimation();
+        shadingLayer.innerHTML = "";
+        refLineLayer.innerHTML = "";
+        activeLineLayer.innerHTML = "";
+        highlightLayer.innerHTML = "";
+        labelsLayer.innerHTML = "";
+        dynamicPropsList.innerHTML = "";
+        dynamicQuantList.innerHTML = "";
+
+        if (state.mode === "linear") updateLinearMode();
+        else if (state.mode === "abs") updateAbsMode();
+        else updatePiecewiseMode();
+      }
+
+      /* -------------------------- A) DOĞRUSAL MOD -------------------------- */
+      function updateLinearMode() {
+        const a = state.a, b = state.b;
+        const dom = getDomainBounds(state.domainKey);
+        const range = computeLinearRange(a, b, dom);
+        const signs = computeLinearSigns(a, b, dom);
+        const formulaText = formatLinearFormula(a, b);
+        const isOneToOne = Math.abs(a) >= 1e-9;
+
+        mainAppTitle.textContent = "Doğrusal Fonksiyon Yazılımı";
+        cardModeTitle.textContent = "Doğrusal Fonksiyon";
+        refLegendFormula.textContent = "y = x";
+        refLegendDesc.textContent = "Doğrusal referans fonksiyonu";
+        activeLegendFormula.textContent = formulaText;
+        rangeDisplayTop.textContent = range.label;
+        sliderAVal.textContent = fmt(a);
+        sliderBVal.textContent = fmt(b);
+
+        eduCalloutTitle.textContent = "9. Sınıf Maarif Modeli Notu • Doğrusal Fonksiyon";
+        eduCalloutText.textContent = "Doğrusal fonksiyonlarda değişim oranı (eğim m = a) sabittir. a > 0 ise artan, a < 0 ise azalan, a = 0 ise sabittir. a ≠ 0 olan her doğrusal fonksiyon Yatay Doğru Testi ile birebir olduğunu gösterir.";
+
+        let rootVal = null;
+        let zeroText = "Yok";
+        if (!isOneToOne) {
+          zeroText = Math.abs(b) < 1e-9 ? "Tüm " + dom.label : "Yok";
+        } else {
+          const r = -b / a;
+          const inDom = (r > dom.min || (Math.abs(r - dom.min) < 1e-9 && dom.minC)) &&
+                        (r < dom.max || (Math.abs(r - dom.max) < 1e-9 && dom.maxC));
+          if (inDom) { rootVal = r; zeroText = "x = " + fmt(r); }
+          else zeroText = "Tanım kümesinde yok";
+        }
+
+        const posText = signs.pos.length ? signs.pos.map(function (s) { return formatInterval(s.min, s.max, s.minC, s.maxC); }).join(" ∪ ") : "∅";
+        const negText = signs.neg.length ? signs.neg.map(function (s) { return formatInterval(s.min, s.max, s.minC, s.maxC); }).join(" ∪ ") : "∅";
+        const monoText = a > 0 ? dom.label + "'de Artan" : (a < 0 ? dom.label + "'de Azalan" : dom.label + "'de Sabit");
+
+        const fHead = document.createElement("div");
+        fHead.className = "prop-formula-display";
+        fHead.textContent = formulaText;
+        dynamicPropsList.appendChild(fHead);
+
+        dynamicPropsList.appendChild(makePropItem("domain", "TANIM KÜMESİ", dom.label));
+        dynamicPropsList.appendChild(makePropItem("range", "GÖRÜNTÜ KÜMESİ", range.label));
+        dynamicPropsList.appendChild(makePropItem("zero", "SIFIRI (KÖKÜ)", zeroText));
+        dynamicPropsList.appendChild(makeSignItem(posText, negText));
+        dynamicPropsList.appendChild(makePropItem("mono", "ARTANLIĞI - AZALANLIĞI", monoText));
+        dynamicPropsList.appendChild(makePropItem("one-to-one", "BİREBİRLİK (YATAY DOĞRU TESTİ)", isOneToOne ? "Birebir fonksiyondur" : "Birebir Değil (sabit fonksiyon)"));
+
+        quantSection.classList.remove("hidden");
+        quantHeaderTitle.textContent = "Nicel Özellikler ve Anlamları";
+        dynamicQuantList.appendChild(makeQuantItem("q-slope", "Eğim (m = a)", fmt(a), "Doğrunun x ekseniyle yaptığı diklik/yön ölçüsü."));
+        dynamicQuantList.appendChild(makeQuantItem("q-yintercept", "y-Keseni (0, b)", "(0, " + fmt(b) + ")", "Doğrunun y eksenini kestiği başlangıç değeri."));
+        dynamicQuantList.appendChild(makeQuantItem("q-xintercept", "x-Keseni (−b/a, 0)", isOneToOne ? "(" + fmt(-b / a) + ", 0)" : "Yok", "Fonksiyonun sıfıra eşit olduğu nokta (kök)."));
+        dynamicQuantList.appendChild(makeQuantItem("q-rate", "Değişim Hızı (Δy / Δx)", fmt(a) + " birim / birim", "x değeri 1 birim arttığında y'nin değişim miktarı."));
+
+        // Referans doğrusu y = x
+        refLineLayer.appendChild(createSvgEl("line", {
+          x1: mapX(-4.8), y1: mapY(-4.8), x2: mapX(4.8), y2: mapY(4.8),
+          stroke: "#9ec0d4", "stroke-width": "2", "stroke-dasharray": "6 5",
+          "marker-start": "url(#refArrow)", "marker-end": "url(#refArrow)", opacity: "0.62"
+        }));
+        const rl = createSvgEl("text", { x: mapX(4.25), y: mapY(4.55), fill: "#b7d3e3", "font-size": "14", "font-weight": "700", "font-style": "italic" });
+        rl.textContent = "y = x";
+        labelsLayer.appendChild(rl);
+
+        // Ana doğru
+        const x1 = dom.min === -Infinity ? X_MIN - 0.5 : dom.min;
+        const x2 = dom.max === Infinity ? X_MAX + 0.5 : dom.max;
+        activeLineLayer.appendChild(createSvgEl("line", {
+          x1: mapX(x1), y1: mapY(a * x1 + b), x2: mapX(x2), y2: mapY(a * x2 + b),
+          stroke: "#28d1b5", "stroke-width": "3.4", "stroke-linecap": "round", filter: "url(#tealGlow)",
+          "marker-start": dom.min === -Infinity ? "url(#activeLineArrow)" : "none",
+          "marker-end": dom.max === Infinity ? "url(#activeLineArrow)" : "none"
+        }));
+
+        if (dom.min !== -Infinity) {
+          labelsLayer.appendChild(createSvgEl("circle", { cx: mapX(dom.min), cy: mapY(a * dom.min + b), r: "5", fill: dom.minC ? "#28d1b5" : "#0d232f", stroke: "#28d1b5", "stroke-width": "2.2" }));
+        }
+        if (dom.max !== Infinity) {
+          labelsLayer.appendChild(createSvgEl("circle", { cx: mapX(dom.max), cy: mapY(a * dom.max + b), r: "5", fill: dom.maxC ? "#28d1b5" : "#0d232f", stroke: "#28d1b5", "stroke-width": "2.2" }));
+        }
+
+        // Vurgular
+        const feat = state.activeFeature;
+        if (!feat) { statusBadge.textContent = formulaText; return; }
+
+        if (feat === "domain") {
+          statusBadge.textContent = "Tanım Kümesi: " + dom.label;
+          drawAxisIntervalX(dom.min, dom.max, dom.minC, dom.maxC, "#c4ef4d");
+        } else if (feat === "range") {
+          statusBadge.textContent = "Görüntü Kümesi: " + range.label;
+          drawAxisIntervalY(range.min, range.max, "#28d1b5");
+          if (Math.abs(a) < 1e-9) drawHighlightedPoint(0, b, "y = " + fmt(b), "#5ef2da");
+        } else if (feat === "zero" || feat === "q-xintercept") {
+          statusBadge.textContent = "x-Keseni (Sıfırı)";
+          if (rootVal !== null) drawHighlightedPoint(rootVal, 0, "(" + fmt(rootVal) + ", 0)", "#c4ef4d");
+        } else if (feat === "q-yintercept") {
+          statusBadge.textContent = "y-Keseni: (0, " + fmt(b) + ")";
+          drawHighlightedPoint(0, b, "(0, " + fmt(b) + ")", "#f5c842");
+        } else if (feat === "sign-pos" || feat === "sign-neg") {
+          const isPos = feat === "sign-pos";
+          statusBadge.textContent = isPos ? "Pozitif: f(x) > 0" : "Negatif: f(x) < 0";
+          drawSignShadeAndIntervals(isPos, isPos ? signs.pos : signs.neg);
+        } else if (feat === "mono") {
+          statusBadge.textContent = a > 0 ? "a > 0 → Artan" : (a < 0 ? "a < 0 → Azalan" : "a = 0 → Sabit");
+          startCurveRunner(dom.min === -Infinity ? -4.2 : dom.min, dom.max === Infinity ? 4.2 : dom.max);
+        } else if (feat === "one-to-one") {
+          startHorizontalLineTestGeneric();
+        } else if (feat === "q-slope" || feat === "q-rate") {
+          statusBadge.textContent = feat === "q-slope" ? "Eğim: m = " + fmt(a) : "Değişim Hızı: " + fmt(a);
+          drawSlopeTriangle(a, b, dom);
+        }
+      }
+
+      /* ------------------------ B) MUTLAK DEĞER MODU ------------------------ */
+      function updateAbsMode() {
+        const a = state.absA, h = state.absH, k = state.absK;
+        const formulaText = formatAbsFormula(a, h, k);
+        const isConst = Math.abs(a) < 1e-9;
+
+        absSliderAVal.textContent = fmt(a);
+        absSliderHVal.textContent = fmt(h);
+        absSliderKVal.textContent = fmt(k);
+
+        mainAppTitle.textContent = "Mutlak Değer Fonksiyonu Yazılımı";
+        cardModeTitle.textContent = "Mutlak Değer Fonksiyonu";
+        refLegendFormula.textContent = "y = |x|";
+        refLegendDesc.textContent = "Mutlak değer referans fonksiyonu";
+        activeLegendFormula.textContent = formulaText;
+
+        const rangeLabel = isConst ? "{" + fmt(k) + "}" : (a > 0 ? "[" + fmt(k) + ", ∞)" : "(−∞, " + fmt(k) + "]");
+        rangeDisplayTop.textContent = rangeLabel;
+
+        eduCalloutTitle.textContent = "9. Sınıf Maarif Modeli Notu • Mutlak Değer Fonksiyonu";
+        eduCalloutText.textContent = "f(x) = a|x − h| + k grafiği V(h, k) tepe (kırılma) noktasında simetriktir ve simetri ekseni x = h doğrusudur. a ≠ 0 iken yatay bir doğru grafiği 2 noktada kesebildiğinden birebir değildir.";
+
+        // Sıfırlar
+        let roots = [];
+        let zeroText = "Yok";
+        if (isConst) {
+          zeroText = Math.abs(k) < 1e-9 ? "Tüm ℝ" : "Yok";
+        } else {
+          const rhs = -k / a;
+          if (rhs > 1e-9) {
+            roots = [h - rhs, h + rhs].sort(function (u, v) { return u - v; });
+            zeroText = "x₁ = " + fmt(roots[0]) + ", x₂ = " + fmt(roots[1]);
+          } else if (Math.abs(rhs) <= 1e-9) {
+            roots = [h];
+            zeroText = "x = " + fmt(h) + " (çift kat)";
+          }
+        }
+
+        // İşaret aralıkları
+        let posList = [], negList = [];
+        if (isConst) {
+          if (k > 0) posList = [{ min: -Infinity, max: Infinity, minC: false, maxC: false }];
+          else if (k < 0) negList = [{ min: -Infinity, max: Infinity, minC: false, maxC: false }];
+        } else if (a > 0) {
+          if (k > 0) posList = [{ min: -Infinity, max: Infinity, minC: false, maxC: false }];
+          else if (Math.abs(k) < 1e-9) posList = [{ min: -Infinity, max: h, minC: false, maxC: false }, { min: h, max: Infinity, minC: false, maxC: false }];
+          else {
+            posList = [{ min: -Infinity, max: roots[0], minC: false, maxC: false }, { min: roots[1], max: Infinity, minC: false, maxC: false }];
+            negList = [{ min: roots[0], max: roots[1], minC: false, maxC: false }];
+          }
+        } else {
+          if (k < 0) negList = [{ min: -Infinity, max: Infinity, minC: false, maxC: false }];
+          else if (Math.abs(k) < 1e-9) negList = [{ min: -Infinity, max: h, minC: false, maxC: false }, { min: h, max: Infinity, minC: false, maxC: false }];
+          else {
+            negList = [{ min: -Infinity, max: roots[0], minC: false, maxC: false }, { min: roots[1], max: Infinity, minC: false, maxC: false }];
+            posList = [{ min: roots[0], max: roots[1], minC: false, maxC: false }];
+          }
+        }
+
+        const posText = posList.length ? posList.map(function (s) { return formatInterval(s.min, s.max, s.minC, s.maxC); }).join(" ∪ ") : "∅";
+        const negText = negList.length ? negList.map(function (s) { return formatInterval(s.min, s.max, s.minC, s.maxC); }).join(" ∪ ") : "∅";
+        const monoText = isConst ? "ℝ'de Sabit" : (a > 0
+          ? "(−∞, " + fmt(h) + "] Azalan • [" + fmt(h) + ", ∞) Artan"
+          : "(−∞, " + fmt(h) + "] Artan • [" + fmt(h) + ", ∞) Azalan");
+
+        const fHead = document.createElement("div");
+        fHead.className = "prop-formula-display";
+        fHead.textContent = formulaText;
+        dynamicPropsList.appendChild(fHead);
+
+        dynamicPropsList.appendChild(makePropItem("domain", "TANIM KÜMESİ", "ℝ"));
+        dynamicPropsList.appendChild(makePropItem("range", "GÖRÜNTÜ KÜMESİ", rangeLabel));
+        dynamicPropsList.appendChild(makePropItem("abs-vertex", "TEPE / KIRILMA NOKTASI", "V(" + fmt(h) + ", " + fmt(k) + ") • " + (a > 0 ? "Min: " : (a < 0 ? "Max: " : "Sabit: ")) + fmt(k)));
+        dynamicPropsList.appendChild(makePropItem("abs-sym", "SİMETRİ EKSENİ", "x = " + fmt(h)));
+        dynamicPropsList.appendChild(makePropItem("zero", "SIFIRLARI (KÖKLERİ)", zeroText));
+        dynamicPropsList.appendChild(makeSignItem(posText, negText));
+        dynamicPropsList.appendChild(makePropItem("mono", "ARTANLIK - AZALANLIK", monoText));
+        dynamicPropsList.appendChild(makePropItem("one-to-one", "BİREBİRLİK (YATAY DOĞRU TESTİ)", "Birebir Değil (2 noktada keser)"));
+
+        quantSection.classList.add("hidden");
+
+        // Referans y = |x|
+        refLineLayer.appendChild(createSvgEl("polyline", {
+          points: mapX(-4.8) + "," + mapY(4.8) + " " + mapX(0) + "," + mapY(0) + " " + mapX(4.8) + "," + mapY(4.8),
+          fill: "none", stroke: "#9ec0d4", "stroke-width": "2", "stroke-dasharray": "6 5", opacity: "0.58"
+        }));
+
+        // Ana f(x) = a|x - h| + k
+        const xl = X_MIN - 0.5, xr = X_MAX + 0.5;
+        const pts = mapX(xl) + "," + mapY(a * Math.abs(xl - h) + k) + " " +
+                    mapX(h) + "," + mapY(k) + " " +
+                    mapX(xr) + "," + mapY(a * Math.abs(xr - h) + k);
+        activeLineLayer.appendChild(createSvgEl("polyline", {
+          points: pts, fill: "none", stroke: "#28d1b5", "stroke-width": "3.4",
+          "stroke-linejoin": "round", "stroke-linecap": "round", filter: "url(#tealGlow)"
+        }));
+
+        const feat = state.activeFeature;
+        if (!feat) { statusBadge.textContent = formulaText; return; }
+
+        if (feat === "domain") {
+          statusBadge.textContent = "Tanım Kümesi: ℝ";
+          drawAxisIntervalX(-Infinity, Infinity, false, false, "#c4ef4d");
+        } else if (feat === "range") {
+          statusBadge.textContent = "Görüntü Kümesi: " + rangeLabel;
+          drawAxisIntervalY(a > 0 ? k : -Infinity, a < 0 ? k : Infinity, "#28d1b5");
+        } else if (feat === "abs-vertex") {
+          statusBadge.textContent = "Tepe Noktası V(" + fmt(h) + ", " + fmt(k) + ")";
+          drawHighlightedPoint(h, k, "V(" + fmt(h) + ", " + fmt(k) + ")", "#f5c842");
+        } else if (feat === "abs-sym") {
+          statusBadge.textContent = "Simetri Ekseni: x = " + fmt(h);
+          highlightLayer.appendChild(createSvgEl("line", {
+            x1: mapX(h), y1: PAD_TOP, x2: mapX(h), y2: SVG_H - PAD_BOTTOM,
+            stroke: "#f5c842", "stroke-width": "2.6", "stroke-dasharray": "7 5", filter: "url(#goldGlow)"
+          }));
+          const sLbl = createSvgEl("text", { x: mapX(h) + 8, y: PAD_TOP + 22, fill: "#f5c842", "font-size": "13.5", "font-weight": "700" });
+          sLbl.textContent = "x = " + fmt(h);
+          labelsLayer.appendChild(sLbl);
+        } else if (feat === "zero") {
+          statusBadge.textContent = "Sıfırları: " + zeroText;
+          roots.forEach(function (r) { drawHighlightedPoint(r, 0, "(" + fmt(r) + ", 0)", "#c4ef4d"); });
+        } else if (feat === "sign-pos" || feat === "sign-neg") {
+          const isPos = feat === "sign-pos";
+          statusBadge.textContent = isPos ? "Pozitif: f(x) > 0" : "Negatif: f(x) < 0";
+          drawSignShadeAndIntervals(isPos, isPos ? posList : negList);
+        } else if (feat === "mono") {
+          statusBadge.textContent = monoText;
+          startCurveRunner(-4.5, 4.5);
+        } else if (feat === "one-to-one") {
+          startHorizontalLineTestGeneric();
+        }
+      }
+
+      /* ------------------------- C) PARÇALI MOD ------------------------- */
+      function updatePiecewiseMode() {
+        const c = state.pwC, m1 = state.pwM1, n1 = state.pwN1, m2 = state.pwM2, n2 = state.pwN2;
+        const leftInc = state.pwIncludeSide === "left";
+        const yLeft = m1 * c + n1;
+        const yRight = m2 * c + n2;
+        const isContinuous = Math.abs(yLeft - yRight) < 1e-6;
+        const jump = Math.abs(yRight - yLeft);
+
+        pwSliderCVal.textContent = fmt(c);
+        pwM1Val.textContent = fmt(m1);
+        pwN1Val.textContent = fmt(n1);
+        pwM2Val.textContent = fmt(m2);
+        pwN2Val.textContent = fmt(n2);
+
+        pwIncludeLeftBtn.classList.toggle("active", leftInc);
+        pwIncludeLeftBtn.textContent = leftInc ? "x ≤ c (Kapalı ●)" : "x < c (Açık ○)";
+        pwIncludeRightBtn.classList.toggle("active", !leftInc);
+        pwIncludeRightBtn.textContent = !leftInc ? "x ≥ c (Kapalı ●)" : "x > c (Açık ○)";
+
+        const expr1 = fmtLinearExpr(m1, n1);
+        const expr2 = fmtLinearExpr(m2, n2);
+        const ruleSummary = expr1 + " (x" + (leftInc ? "≤" : "<") + fmt(c) + "), " + expr2 + " (x" + (!leftInc ? "≥" : ">") + fmt(c) + ")";
+
+        mainAppTitle.textContent = "Parçalı Fonksiyon Yazılımı";
+        cardModeTitle.textContent = "Parçalı Fonksiyon";
+        refLegendFormula.textContent = "x = " + fmt(c);
+        refLegendDesc.textContent = "Kritik nokta sınır çizgisi";
+        activeLegendFormula.textContent = "f(x) parçalı kuralı";
+
+        // Yaklaşık görüntü kümesi (örnekleme + uç analizi)
+        let ys = [];
+        for (let x = -7; x <= 7; x += 0.25) ys.push(evalFunc(x));
+        const hasInfUp = m1 < 0 || m2 > 0;
+        const hasInfDown = m1 > 0 || m2 < 0;
+        const minY = hasInfDown ? -Infinity : Math.min(yLeft, yRight, ...ys);
+        const maxY = hasInfUp ? Infinity : Math.max(yLeft, yRight, ...ys);
+        const rangeLabel = (hasInfDown && hasInfUp) ? "ℝ" : formatInterval(minY, maxY, !hasInfDown, !hasInfUp);
+        rangeDisplayTop.textContent = rangeLabel;
+
+        eduCalloutTitle.textContent = "9. Sınıf Maarif Modeli Notu • Parçalı Fonksiyon";
+        eduCalloutText.textContent = "Parçalı fonksiyonlar, tanım kümesinin alt aralıklarında farklı kurallarla tanımlanır. Kritik nokta x = c'de kapalı nokta (●) kuralın dahil olduğunu, açık nokta (○) dahil olmadığını gösterir. Sol ve sağ değerler eşitse grafikte sıçrama olmaz.";
+
+        // Kökleri bul
+        let roots = [];
+        if (Math.abs(m1) >= 1e-9) {
+          const r1 = -n1 / m1;
+          if (r1 < c - 1e-9 || (Math.abs(r1 - c) <= 1e-9 && leftInc)) roots.push(r1);
+        }
+        if (Math.abs(m2) >= 1e-9) {
+          const r2 = -n2 / m2;
+          if (r2 > c + 1e-9 || (Math.abs(r2 - c) <= 1e-9 && !leftInc)) roots.push(r2);
+        }
+        const zeroText = roots.length ? roots.map(function (r) { return "x = " + fmt(r); }).join(", ") : "Yok";
+
+        // Birebirlik testi (sayısal yatay doğru taraması)
+        let isOneToOne = true;
+        for (let ty = -4.5; ty <= 4.5; ty += 0.25) {
+          let hits = 0;
+          if (Math.abs(m1) >= 1e-9) {
+            const xh = (ty - n1) / m1;
+            if (xh < c - 1e-9 || (Math.abs(xh - c) <= 1e-9 && leftInc)) hits++;
+          } else if (Math.abs(n1 - ty) < 0.05) { isOneToOne = false; break; }
+          if (Math.abs(m2) >= 1e-9) {
+            const xh = (ty - n2) / m2;
+            if (xh > c + 1e-9 || (Math.abs(xh - c) <= 1e-9 && !leftInc)) hits++;
+          } else if (Math.abs(n2 - ty) < 0.05) { isOneToOne = false; break; }
+          if (hits > 1) { isOneToOne = false; break; }
+        }
+
+        const fHead = document.createElement("div");
+        fHead.className = "prop-formula-display";
+        fHead.textContent = "f(x) = { " + ruleSummary + " }";
+        dynamicPropsList.appendChild(fHead);
+
+        dynamicPropsList.appendChild(makePropItem("domain", "TANIM KÜMESİ", "ℝ"));
+        dynamicPropsList.appendChild(makePropItem("range", "GÖRÜNTÜ KÜMESİ (YAKLAŞIK)", rangeLabel));
+        dynamicPropsList.appendChild(makePropItem("pw-boundary", "KRİTİK NOKTA SINIRI", "x = " + fmt(c) + " • Sol: " + fmt(yLeft) + ", Sağ: " + fmt(yRight)));
+        dynamicPropsList.appendChild(makePropItem("pw-continuity", "SÜREKLİLİK / SIÇRAMA", isContinuous ? "Sürekli (sıçrama yok)" : "Sıçrama var (fark = " + fmt(jump) + " birim)"));
+        dynamicPropsList.appendChild(makePropItem("zero", "SIFIRLARI (KÖKLERİ)", zeroText));
+        dynamicPropsList.appendChild(makePropItem("one-to-one", "BİREBİRLİK (YATAY DOĞRU TESTİ)", isOneToOne ? "Birebir görünüyor" : "Birebir Değil"));
+
+        quantSection.classList.add("hidden");
+
+        // Kritik nokta kesikli sınır çizgisi
+        refLineLayer.appendChild(createSvgEl("line", {
+          x1: mapX(c), y1: PAD_TOP, x2: mapX(c), y2: SVG_H - PAD_BOTTOM,
+          stroke: "#9ec0d4", "stroke-width": "1.9", "stroke-dasharray": "6 5", opacity: "0.7"
+        }));
+
+        // 1. Parça (teal)
+        activeLineLayer.appendChild(createSvgEl("line", {
+          x1: mapX(X_MIN - 0.5), y1: mapY(m1 * (X_MIN - 0.5) + n1),
+          x2: mapX(c), y2: mapY(yLeft),
+          stroke: "#28d1b5", "stroke-width": "3.4", "stroke-linecap": "round", filter: "url(#tealGlow)"
+        }));
+        // 2. Parça (gold)
+        activeLineLayer.appendChild(createSvgEl("line", {
+          x1: mapX(c), y1: mapY(yRight),
+          x2: mapX(X_MAX + 0.5), y2: mapY(m2 * (X_MAX + 0.5) + n2),
+          stroke: "#f5c842", "stroke-width": "3.4", "stroke-linecap": "round", filter: "url(#goldGlow)"
+        }));
+
+        // Uç noktalar (açık ○ / kapalı ●)
+        labelsLayer.appendChild(createSvgEl("circle", {
+          cx: mapX(c), cy: mapY(yLeft), r: "6",
+          fill: leftInc ? "#28d1b5" : "#0b1b26", stroke: "#28d1b5", "stroke-width": "2.6"
+        }));
+        labelsLayer.appendChild(createSvgEl("circle", {
+          cx: mapX(c), cy: mapY(yRight), r: "6",
+          fill: !leftInc ? "#f5c842" : "#0b1b26", stroke: "#f5c842", "stroke-width": "2.6"
+        }));
+
+        const feat = state.activeFeature;
+        if (!feat) { statusBadge.textContent = isContinuous ? "Sürekli Parçalı Fonksiyon" : "Sıçramalı Parçalı Fonksiyon"; return; }
+
+        if (feat === "domain") {
+          statusBadge.textContent = "Tanım Kümesi: ℝ";
+          drawAxisIntervalX(-Infinity, Infinity, false, false, "#c4ef4d");
+        } else if (feat === "range") {
+          statusBadge.textContent = "Görüntü Kümesi: " + rangeLabel;
+          drawAxisIntervalY(minY, maxY, "#28d1b5");
+        } else if (feat === "pw-boundary") {
+          statusBadge.textContent = "Kritik Sınır: x = " + fmt(c);
+          highlightLayer.appendChild(createSvgEl("line", {
+            x1: mapX(c), y1: PAD_TOP, x2: mapX(c), y2: SVG_H - PAD_BOTTOM,
+            stroke: "#f5c842", "stroke-width": "3", "stroke-dasharray": "7 4", filter: "url(#goldGlow)"
+          }));
+        } else if (feat === "pw-continuity") {
+          statusBadge.textContent = isContinuous ? "Sürekli: Sol = Sağ" : "Sıçrama Miktarı: " + fmt(jump) + " birim";
+          if (!isContinuous) {
+            highlightLayer.appendChild(createSvgEl("line", {
+              x1: mapX(c), y1: mapY(yLeft), x2: mapX(c), y2: mapY(yRight),
+              stroke: "#ff6b6b", "stroke-width": "3.5", "stroke-dasharray": "5 3"
+            }));
+          } else {
+            drawHighlightedPoint(c, yLeft, "Sürekli (" + fmt(c) + ", " + fmt(yLeft) + ")", "#c4ef4d");
+          }
+        } else if (feat === "zero") {
+          statusBadge.textContent = "Sıfırları: " + zeroText;
+          roots.forEach(function (r) { drawHighlightedPoint(r, 0, "(" + fmt(r) + ", 0)", "#c4ef4d"); });
+        } else if (feat === "one-to-one") {
+          startHorizontalLineTestGeneric();
+        }
+      }
+
+      /* =====================================================================
+         10. ORTAK ÇİZİM VE ANİMASYON YARDIMCILARI
+         ===================================================================== */
+      function drawAxisIntervalX(minV, maxV, minC, maxC, color) {
+        const y0 = mapY(0);
+        const x1 = mapX(minV === -Infinity ? X_MIN + 0.15 : Math.max(X_MIN + 0.1, minV));
+        const x2 = mapX(maxV === Infinity ? X_MAX - 0.15 : Math.min(X_MAX - 0.1, maxV));
+        if (x1 >= x2) return;
+        highlightLayer.appendChild(createSvgEl("line", { x1: x1, y1: y0, x2: x2, y2: y0, stroke: color, "stroke-width": "8.5", "stroke-linecap": "round", opacity: "0.42", filter: "url(#limeGlow)" }));
+        highlightLayer.appendChild(createSvgEl("line", { x1: x1, y1: y0, x2: x2, y2: y0, stroke: color, "stroke-width": "4.2", "stroke-linecap": "round" }));
+        if (minV !== -Infinity && !minC) highlightLayer.appendChild(createSvgEl("circle", { cx: x1, cy: y0, r: "5.2", fill: "#0d232f", stroke: color, "stroke-width": "2.4" }));
+        if (maxV !== Infinity && !maxC) highlightLayer.appendChild(createSvgEl("circle", { cx: x2, cy: y0, r: "5.2", fill: "#0d232f", stroke: color, "stroke-width": "2.4" }));
+      }
+
+      function drawAxisIntervalY(minV, maxV, color) {
+        const x0 = mapX(0);
+        const y1 = mapY(minV === -Infinity ? Y_MIN + 0.15 : Math.max(Y_MIN + 0.1, minV));
+        const y2 = mapY(maxV === Infinity ? Y_MAX - 0.15 : Math.min(Y_MAX - 0.1, maxV));
+        highlightLayer.appendChild(createSvgEl("line", { x1: x0, y1: y1, x2: x0, y2: y2, stroke: color, "stroke-width": "8.5", "stroke-linecap": "round", opacity: "0.42", filter: "url(#tealGlow)" }));
+        highlightLayer.appendChild(createSvgEl("line", { x1: x0, y1: y1, x2: x0, y2: y2, stroke: color, "stroke-width": "4.2", "stroke-linecap": "round" }));
+      }
+
+      function drawSignShadeAndIntervals(isPos, list) {
+        const y0 = mapY(0);
+        shadingLayer.appendChild(createSvgEl("rect", {
+          x: PAD_LEFT, y: isPos ? PAD_TOP : y0, width: PLOT_W, height: isPos ? (y0 - PAD_TOP) : (SVG_H - PAD_BOTTOM - y0),
+          fill: isPos ? "url(#posShadeGrad)" : "url(#negShadeGrad)"
+        }));
+        const color = isPos ? "#c4ef4d" : "#ff6b6b";
+        list.forEach(function (iv) { drawAxisIntervalX(iv.min, iv.max, iv.minC, iv.maxC, color); });
+      }
+
+      function drawHighlightedPoint(x, y, text, color) {
+        if (x < X_MIN - 0.5 || x > X_MAX + 0.5 || y < Y_MIN - 0.5 || y > Y_MAX + 0.5) return;
+        const sx = mapX(x), sy = mapY(y);
+        highlightLayer.appendChild(createSvgEl("circle", { cx: sx, cy: sy, r: "13", fill: color, "fill-opacity": "0.22", stroke: color, "stroke-width": "1.8", class: "pulse-ring" }));
+        highlightLayer.appendChild(createSvgEl("circle", { cx: sx, cy: sy, r: "6.5", fill: color, stroke: "#0b1b26", "stroke-width": "2" }));
+        const lbl = createSvgEl("text", { x: sx + 12, y: sy - 12, fill: color, "font-size": "13.5", "font-weight": "700" });
+        lbl.textContent = text;
+        labelsLayer.appendChild(lbl);
+      }
+
+      function drawSlopeTriangle(a, b, dom) {
+        const baseX = (dom.min !== -Infinity && dom.max !== Infinity) ? (dom.min + dom.max) / 2 - 0.5 : 0.5;
+        const x1 = baseX, y1 = a * x1 + b, x2 = x1 + 1, y2 = a * x2 + b;
+        const sx1 = mapX(x1), sy1 = mapY(y1), sx2 = mapX(x2), sy2 = mapY(y2);
+        highlightLayer.appendChild(createSvgEl("line", { x1: sx1, y1: sy1, x2: sx2, y2: sy1, stroke: "#f5c842", "stroke-width": "3", "stroke-dasharray": "5 3" }));
+        highlightLayer.appendChild(createSvgEl("line", { x1: sx2, y1: sy1, x2: sx2, y2: sy2, stroke: "#c4ef4d", "stroke-width": "3.5" }));
+        highlightLayer.appendChild(createSvgEl("circle", { cx: sx1, cy: sy1, r: "4.5", fill: "#f5c842" }));
+        highlightLayer.appendChild(createSvgEl("circle", { cx: sx2, cy: sy2, r: "5", fill: "#c4ef4d" }));
+        const dxLbl = createSvgEl("text", { x: (sx1 + sx2) / 2, y: sy1 + (a >= 0 ? 18 : -10), fill: "#f5c842", "font-size": "12.5", "font-weight": "700", "text-anchor": "middle" });
+        dxLbl.textContent = "Δx = +1";
+        labelsLayer.appendChild(dxLbl);
+        const dyLbl = createSvgEl("text", { x: sx2 + 8, y: (sy1 + sy2) / 2 + 4, fill: "#c4ef4d", "font-size": "12.5", "font-weight": "700" });
+        dyLbl.textContent = "Δy = " + (a > 0 ? "+" : "") + fmt(a);
+        labelsLayer.appendChild(dyLbl);
+      }
+
+      function startCurveRunner(startX, endX) {
+        if (endX <= startX) return;
+        const g = createSvgEl("g");
+        g.appendChild(createSvgEl("circle", { r: "11", fill: "rgba(196, 239, 77, 0.28)", filter: "url(#limeGlow)" }));
+        g.appendChild(createSvgEl("circle", { r: "5.5", fill: "#c4ef4d", stroke: "#0b1b26", "stroke-width": "2" }));
+        highlightLayer.appendChild(g);
+        let startTs = null;
+        function step(ts) {
+          if (!startTs) startTs = ts;
+          const t = ((ts - startTs) % 2600) / 2600;
+          const cx = startX + (endX - startX) * t;
+          g.setAttribute("transform", "translate(" + mapX(cx) + ", " + mapY(evalFunc(cx)) + ")");
+          state.animFrame = requestAnimationFrame(step);
+        }
+        state.animFrame = requestAnimationFrame(step);
+      }
+
+      function startHorizontalLineTestGeneric() {
+        const hLine = createSvgEl("line", {
+          x1: PAD_LEFT, x2: SVG_W - PAD_RIGHT, y1: mapY(0), y2: mapY(0),
+          stroke: "#38bdf8", "stroke-width": "2.4", "stroke-dasharray": "7 5"
+        });
+        highlightLayer.appendChild(hLine);
+        const hitGroup = createSvgEl("g");
+        highlightLayer.appendChild(hitGroup);
+
+        let startTs = null;
+        function step(ts) {
+          if (!startTs) startTs = ts;
+          const phase = ((ts - startTs) % 3800) / 3800;
+          const tri = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+          const testY = -3.6 + tri * 7.2;
+          const sy = mapY(testY);
+          hLine.setAttribute("y1", sy);
+          hLine.setAttribute("y2", sy);
+
+          hitGroup.innerHTML = "";
+          const hits = [];
+          if (state.mode === "linear") {
+            const dom = getDomainBounds(state.domainKey);
+            if (Math.abs(state.a) >= 1e-9) {
+              const ix = (testY - state.b) / state.a;
+              if (ix >= dom.min - 1e-9 && ix <= dom.max + 1e-9 && ix >= X_MIN && ix <= X_MAX) hits.push(ix);
+            }
+          } else if (state.mode === "abs") {
+            if (Math.abs(state.absA) >= 1e-9) {
+              const d = (testY - state.absK) / state.absA;
+              if (d >= 0) {
+                if (state.absH - d >= X_MIN && state.absH - d <= X_MAX) hits.push(state.absH - d);
+                if (d > 0.01 && state.absH + d >= X_MIN && state.absH + d <= X_MAX) hits.push(state.absH + d);
+              }
+            }
+          } else {
+            const leftInc = state.pwIncludeSide === "left";
+            if (Math.abs(state.pwM1) >= 1e-9) {
+              const x1 = (testY - state.pwN1) / state.pwM1;
+              if ((x1 < state.pwC - 1e-9 || (Math.abs(x1 - state.pwC) <= 1e-9 && leftInc)) && x1 >= X_MIN) hits.push(x1);
+            }
+            if (Math.abs(state.pwM2) >= 1e-9) {
+              const x2 = (testY - state.pwN2) / state.pwM2;
+              if ((x2 > state.pwC + 1e-9 || (Math.abs(x2 - state.pwC) <= 1e-9 && !leftInc)) && x2 <= X_MAX) hits.push(x2);
+            }
+          }
+
+          const lineColor = hits.length > 1 ? "#ff6b6b" : "#38bdf8";
+          hLine.setAttribute("stroke", lineColor);
+          statusBadge.textContent = "Yatay Doğru Testi: " + hits.length + " kesişim" + (hits.length > 1 ? " (Birebir Değil)" : "");
+
+          hits.forEach(function (hx) {
+            const sx = mapX(hx);
+            hitGroup.appendChild(createSvgEl("circle", { cx: sx, cy: sy, r: "10", fill: hits.length > 1 ? "rgba(255,107,107,0.28)" : "rgba(56,189,248,0.28)" }));
+            hitGroup.appendChild(createSvgEl("circle", { cx: sx, cy: sy, r: "5.2", fill: hits.length > 1 ? "#ff6b6b" : "#c4ef4d", stroke: "#0b1b26", "stroke-width": "1.8" }));
+          });
+
+          state.animFrame = requestAnimationFrame(step);
+        }
+        state.animFrame = requestAnimationFrame(step);
+      }
+
+      /* =====================================================================
+         11. OLAY DİNLEYİCİLERİ
+         ===================================================================== */
+      // Sekme Değişimi
+      modeTabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          stopPlaying();
+          playChime();
+          const newMode = tab.getAttribute("data-mode");
+          state.mode = newMode;
+          state.activeFeature = null;
+          modeTabs.forEach(function (t) {
+            const active = t === tab;
+            t.classList.toggle("active", active);
+            t.setAttribute("aria-selected", String(active));
+          });
+          linearControls.classList.toggle("hidden", newMode !== "linear");
+          absControls.classList.toggle("hidden", newMode !== "abs");
+          piecewiseControls.classList.toggle("hidden", newMode !== "piecewise");
+          updateAll();
+        });
+      });
+
+      // Doğrusal Kontroller
+      presetSelect.addEventListener("change", function (e) {
+        playClickTone(520, 380);
+        if (e.target.value === "custom") return;
+        const p = e.target.value.split(",").map(Number);
+        state.a = p[0]; state.b = p[1];
+        inputA.value = state.a; inputB.value = state.b;
+        sliderA.value = Math.max(-4, Math.min(4, state.a));
+        sliderB.value = Math.max(-4, Math.min(4, state.b));
+        updateAll();
+      });
+      inputA.addEventListener("input", function () { state.a = parseFloat(inputA.value) || 0; sliderA.value = Math.max(-4, Math.min(4, state.a)); presetSelect.value = "custom"; updateAll(); });
+      inputB.addEventListener("input", function () { state.b = parseFloat(inputB.value) || 0; sliderB.value = Math.max(-4, Math.min(4, state.b)); presetSelect.value = "custom"; updateAll(); });
+      sliderA.addEventListener("input", function () { state.a = parseFloat(sliderA.value); inputA.value = state.a; presetSelect.value = "custom"; updateAll(); });
+      sliderB.addEventListener("input", function () { state.b = parseFloat(sliderB.value); inputB.value = state.b; presetSelect.value = "custom"; updateAll(); });
+      domainSelect.addEventListener("change", function (e) { playClickTone(480, 320); state.domainKey = e.target.value; updateAll(); });
+
+      // Mutlak Değer Kontrolleri
+      absPresetSelect.addEventListener("change", function (e) {
+        playClickTone(520, 380);
+        if (e.target.value === "custom") return;
+        const p = e.target.value.split(",").map(Number);
+        state.absA = p[0]; state.absH = p[1]; state.absK = p[2];
+        absInputA.value = state.absA; absInputH.value = state.absH; absInputK.value = state.absK;
+        absSliderA.value = state.absA; absSliderH.value = state.absH; absSliderK.value = state.absK;
+        updateAll();
+      });
+      absInputA.addEventListener("input", function () { state.absA = parseFloat(absInputA.value) || 0; absSliderA.value = Math.max(-3, Math.min(3, state.absA)); absPresetSelect.value = "custom"; updateAll(); });
+      absInputH.addEventListener("input", function () { state.absH = parseFloat(absInputH.value) || 0; absSliderH.value = Math.max(-4, Math.min(4, state.absH)); absPresetSelect.value = "custom"; updateAll(); });
+      absInputK.addEventListener("input", function () { state.absK = parseFloat(absInputK.value) || 0; absSliderK.value = Math.max(-4, Math.min(4, state.absK)); absPresetSelect.value = "custom"; updateAll(); });
+      absSliderA.addEventListener("input", function () { state.absA = parseFloat(absSliderA.value); absInputA.value = state.absA; absPresetSelect.value = "custom"; updateAll(); });
+      absSliderH.addEventListener("input", function () { state.absH = parseFloat(absSliderH.value); absInputH.value = state.absH; absPresetSelect.value = "custom"; updateAll(); });
+      absSliderK.addEventListener("input", function () { state.absK = parseFloat(absSliderK.value); absInputK.value = state.absK; absPresetSelect.value = "custom"; updateAll(); });
+
+      // Parçalı Fonksiyon Kontrolleri
+      pwPresetSelect.addEventListener("change", function (e) {
+        playClickTone(520, 380);
+        if (e.target.value === "custom") return;
+        const p = e.target.value.split(",").map(Number);
+        state.pwM1 = p[0]; state.pwN1 = p[1]; state.pwM2 = p[2]; state.pwN2 = p[3]; state.pwC = p[4];
+        state.pwIncludeSide = p[5] === 1 ? "left" : "right";
+        pwM1.value = state.pwM1; pwN1.value = state.pwN1; pwM2.value = state.pwM2; pwN2.value = state.pwN2; pwSliderC.value = state.pwC;
+        updateAll();
+      });
+      pwSliderC.addEventListener("input", function () { state.pwC = parseFloat(pwSliderC.value); pwPresetSelect.value = "custom"; updateAll(); });
+      pwM1.addEventListener("input", function () { state.pwM1 = parseFloat(pwM1.value); pwPresetSelect.value = "custom"; updateAll(); });
+      pwN1.addEventListener("input", function () { state.pwN1 = parseFloat(pwN1.value); pwPresetSelect.value = "custom"; updateAll(); });
+      pwM2.addEventListener("input", function () { state.pwM2 = parseFloat(pwM2.value); pwPresetSelect.value = "custom"; updateAll(); });
+      pwN2.addEventListener("input", function () { state.pwN2 = parseFloat(pwN2.value); pwPresetSelect.value = "custom"; updateAll(); });
+      pwIncludeLeftBtn.addEventListener("click", function () { playClickTone(540, 380); state.pwIncludeSide = "left"; updateAll(); });
+      pwIncludeRightBtn.addEventListener("click", function () { playClickTone(540, 380); state.pwIncludeSide = "right"; updateAll(); });
+
+      // Ortak Butonlar
+      playStepsBtn.addEventListener("click", function () {
+        if (state.isPlaying) { stopPlaying(); playClickTone(400, 260); return; }
+        playChime();
+        const seq = getCurrentPlaySequence();
+        state.isPlaying = true;
+        playStepsBtn.classList.add("playing");
+        playBtnText.textContent = "Durdur";
+        playIcon.innerHTML = '<rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect>';
+        let idx = seq.indexOf(state.activeFeature);
+        if (idx === -1) idx = 0;
+        state.activeFeature = seq[idx];
+        updateAll();
+        state.playTimer = setInterval(function () {
+          idx = (idx + 1) % seq.length;
+          state.activeFeature = seq[idx];
+          playClickTone(500, 340);
+          updateAll();
+        }, 2400);
+      });
+
+      clearStageBtn.addEventListener("click", function () {
+        stopPlaying();
+        playClickTone(420, 280);
+        state.activeFeature = null;
+        updateAll();
+      });
+
+      showPropsBtn.addEventListener("click", function () {
+        playClickTone(540, 380);
+        state.propsVisible = !state.propsVisible;
+        propertiesWrapper.classList.toggle("hidden", !state.propsVisible);
+        showPropsBtn.classList.toggle("teal-active", state.propsVisible);
+      });
+
+      soundToggleBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        soundToggleBtn.classList.toggle("muted", !state.soundEnabled);
+        soundIconOn.style.display = state.soundEnabled ? "block" : "none";
+        soundIconOff.style.display = state.soundEnabled ? "none" : "block";
+        soundBtnText.textContent = state.soundEnabled ? "Ses Açık" : "Ses Kapalı";
+        if (state.soundEnabled) playChime();
+      });
+
+      fullscreenBtn.addEventListener("click", function () {
+        playClickTone(520, 360);
+        if (!document.fullscreenElement) {
+          if (graphContainer.requestFullscreen) graphContainer.requestFullscreen().catch(function () {});
+        } else {
+          if (document.exitFullscreen) document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      // İlk Çizim
+      drawStaticGrid();
+      updateAll();
+    });
+  </script>
+</body>
+</html>

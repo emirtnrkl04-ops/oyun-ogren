@@ -1,0 +1,13 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oyunu Öğren · Ortaokul Matematik</title><link rel="stylesheet" href="style.css">
+<style>main{text-align:center}#a button{min-width:96px;min-height:96px;border-radius:50%;margin:8px;font-size:1.2rem}#m{min-height:3em;font-weight:700}#l button{margin:4px;min-height:48px}</style>
+<header><h1 id="h"></h1><a href="./" style="color:#fff">← Oyunu Öğren</a> · <span id="p"></span></header>
+<main><div id="l"></div><h2 id="q"></h2><div id="a"></div><p id="m" role="status"></p><button id="n">Yeni soru</button></main>
+<script src="orta.js"></script>
+<script>
+const $=id=>document.getElementById(id);let puan=0,g,i;
+function sor(){let s;do s=OYUN[g][i][1]();while(new Set([s.d,...s.y]).size<3);let ilk=true;$("h").textContent=g+". Sınıf · "+OYUN[g][i][0];$("q").innerHTML=s.soru;$("m").textContent="";
+ $("a").replaceChildren(...[...new Set([s.d,...s.y])].sort(()=>Math.random()-.5).map(v=>{const b=document.createElement("button");b.innerHTML=v;b.onclick=()=>{const ok=v===s.d;if(ok&&ilk)puan+=10;ilk=false;$("p").textContent="Puan: "+puan;$("m").textContent=(ok?"✅ Doğru! ":"❌ Tekrar dene. İpucu: ")+s.ac};return b}))}
+function ac(){[g,i]=(location.hash.slice(1)||"5-0").split("-").map(Number);if(!OYUN[g])g=5;if(!OYUN[g][i])i=0;
+ $("l").replaceChildren(...OYUN[g].map((t,n)=>{const b=document.createElement("button");b.textContent=n+1;b.title=t[0];b.onclick=()=>location.hash=g+"-"+n;return b}));sor()}
+$("n").onclick=sor;onhashchange=ac;ac();
+</script></html>

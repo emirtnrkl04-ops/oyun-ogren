@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oyunu Öğren</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Oyunu Öğren</h1><p>5–12. sınıf eğitim oyunları</p></header>
+<main>
+<p id="durum" role="status">Yükleniyor…</p>
+<section>
+  <h2>Ortaokul Matematik</h2><p><a href="orta.html#5-0">5. Sınıf</a> · <a href="orta.html#6-0">6. Sınıf</a> · <a href="orta.html#7-0">7. Sınıf</a> · <a href="orta.html#8-0">8. Sınıf</a></p>
+  <h2>9. Sınıf Matematik</h2><p><a href="mat9.html">7 tema oyunu</a> · <a href="fonksiyon.html">Doğrusal, Mutlak Değer ve Parçalı Fonksiyon</a></p>
+  <h2>Oyunlar</h2>
+  <div class="satir">
+    <input id="ara" type="search" placeholder="Oyun ara" aria-label="Oyun ara">
+    <select id="sinif" aria-label="Sınıf"><option value="">Tüm sınıflar</option></select>
+    <select id="ders" aria-label="Ders"><option value="">Tüm dersler</option></select>
+  </div>
+  <div id="oyunlar" class="kartlar"></div>
+</section>
+<section>
+  <h2>Hesabım</h2>
+  <form id="hesap">
+    <input name="ad" placeholder="Ad Soyad (kayıt için)">
+    <select name="rol"><option value="student">Öğrenci</option><option value="teacher">Öğretmen</option></select>
+    <input name="email" type="email" placeholder="E-posta" required>
+    <input name="sifre" type="password" placeholder="Şifre (en az 8)" minlength="8">
+    <div class="satir">
+      <button value="giris">Giriş yap</button><button value="kayit">Kayıt ol</button>
+      <button value="unuttum">Şifremi unuttum</button>
+    </div>
+  </form>
+  <div id="oturum" hidden><p id="kim"></p><button id="cikis">Çıkış</button></div>
+  <form id="yeni" hidden><input name="sifre" type="password" minlength="8" placeholder="Yeni şifre" required><button>Şifreyi kaydet</button></form>
+</section>
+<section id="pro"><h2>Oyunu Öğren Pro</h2><p>Premium oyunlar, reklamsız kullanım, özel testler ve ilerleme takibi.</p><button disabled>Yakında (ödeme henüz yok)</button></section>
+<div id="reklam" hidden></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body></html>
