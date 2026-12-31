@@ -3,39 +3,22 @@ const yaz = (m) => ($("durum").textContent = m);
 
 (async () => {
   const r = await fetch("/.netlify/functions/config");
-  if (!r.ok) return yaz("Supabase bağlantısı henüz ayarlanmadı.");
+  if (!r.ok) { $("hesap").hidden = true; return yaz("Öğrenci ve öğretmen girişi henüz açılmadı."); }
   const { url, key, adClient, adSlot } = await r.json();
   const db = supabase.createClient(url, key);
-  let oyunlar = [];
-
-  const ciz = () => {
-    const q = $("ara").value.toLocaleLowerCase("tr");
-    const liste = oyunlar.filter((o) =>
-      o.title.toLocaleLowerCase("tr").includes(q) &&
-      (!$("sinif").value || o.class_id == $("sinif").value) &&
-      (!$("ders").value || o.subject_id == $("ders").value));
-    $("oyunlar").replaceChildren(...liste.map((o) => {
-      const k = document.createElement("div"), a = document.createElement("a");
-      k.className = "kart";
-      a.textContent = o.title + (o.is_premium ? " (Premium)" : "");
-      if (o.url.startsWith("/")) a.href = o.url;
-      k.append(a);
-      return k;
-    }));
-    if (!liste.length) $("oyunlar").textContent = "Henüz oyun yok.";
-  };
-
   const yukle = async () => {
-    const { data, error } = await db.from("games").select("*").order("created_at", { ascending: false });
+    const { data, error } = await db.from("games").select("*");
     if (error) return yaz("Oyunlar alınamadı: " + error.message);
-    oyunlar = data; yaz(""); ciz();
+    yaz("");
+    data.filter((o) => o.url.startsWith("/") && !eklenen.has(o.id)).forEach((o) => {
+      eklenen.add(o.id);
+      katalog.ekle(o.class_id, o.title, o.url, "🎮", dersler[o.subject_id] || "Matematik");
+    });
+    katalog.ciz();
   };
-
-  for (const [tablo, secim] of [["classes", "sinif"], ["subjects", "ders"]]) {
-    const { data } = await db.from(tablo).select("*").order("id");
-    (data || []).forEach((x) => $(secim).add(new Option(x.name, x.id)));
-  }
-  ["ara", "sinif", "ders"].forEach((id) => ($(id).oninput = ciz));
+  const eklenen = new Set(), dersler = {};
+  const { data: ds } = await db.from("subjects").select("*");
+  (ds || []).forEach((d) => (dersler[d.id] = d.name));
 
   // Reklam yalnızca gerçek AdSense kimlikleri varsa ve kullanıcı Pro değilse gösterilir.
   let reklamVar = false;

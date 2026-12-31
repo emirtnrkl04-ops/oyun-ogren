@@ -1,42 +1,24 @@
-<!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Oyunu Öğren</title><link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><h1>Oyunu Öğren</h1><p>5–12. sınıf eğitim oyunları</p></header>
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Oyunu Öğren</title><link rel="stylesheet" href="style.css?v=2"></head>
+<body class="ana">
+<nav><b>◆ Oyunu Öğren</b><a href="#kutuphane">Oyunlar</a><a href="#hesabim">Hesabım</a><a href="#pro">Pro</a></nav>
+<header class="hero">
+ <div><h1>Oynayarak öğren, deneyerek keşfet.</h1><p>Ortaokul ve lise için etkileşimli matematik oyunları.</p><a class="btn" href="#kutuphane">Oyunlara başla</a></div>
+ <div class="lab"><svg viewBox="-10 -10 20 20" aria-label="Canlı fonksiyon grafiği"><path d="M-10 0H10M0-10V10" stroke="#8fa8e8" stroke-width=".08"/><polyline id="egri" fill="none" stroke="#ffd166" stroke-width=".35"/></svg>
+  <b id="formul"></b><label>Eğim a <input id="ga" type="range" min="-3" max="3" step=".5" value="1"></label><label>Kaydır h <input id="gh" type="range" min="-6" max="6" value="0"></label></div>
+</header>
 <main>
-<p id="durum" role="status">Yükleniyor…</p>
-<section>
-  <h2>Ortaokul Matematik</h2><p><a href="orta.html#5-0">5. Sınıf</a> · <a href="orta.html#6-0">6. Sınıf</a> · <a href="orta.html#7-0">7. Sınıf</a> · <a href="orta.html#8-0">8. Sınıf</a></p>
-  <h2>9. Sınıf Matematik</h2><p><a href="mat9.html">7 tema oyunu</a> · <a href="fonksiyon.html">Doğrusal, Mutlak Değer ve Parçalı Fonksiyon</a></p>
-  <h2>Oyunlar</h2>
-  <div class="satir">
-    <input id="ara" type="search" placeholder="Oyun ara" aria-label="Oyun ara">
-    <select id="sinif" aria-label="Sınıf"><option value="">Tüm sınıflar</option></select>
-    <select id="ders" aria-label="Ders"><option value="">Tüm dersler</option></select>
-  </div>
-  <div id="oyunlar" class="kartlar"></div>
-</section>
-<section>
-  <h2>Hesabım</h2>
-  <form id="hesap">
-    <input name="ad" placeholder="Ad Soyad (kayıt için)">
-    <select name="rol"><option value="student">Öğrenci</option><option value="teacher">Öğretmen</option></select>
-    <input name="email" type="email" placeholder="E-posta" required>
-    <input name="sifre" type="password" placeholder="Şifre (en az 8)" minlength="8">
-    <div class="satir">
-      <button value="giris">Giriş yap</button><button value="kayit">Kayıt ol</button>
-      <button value="unuttum">Şifremi unuttum</button>
-    </div>
-  </form>
+ <section id="gunun" class="gunun"></section>
+ <section id="kutuphane"><h2>Oyun kütüphanesi</h2>
+  <div class="satir"><input id="ara" type="search" placeholder="Oyun veya konu ara" aria-label="Oyun ara"><select id="ders" aria-label="Ders"></select></div>
+  <div id="sinif" class="satir cipler"></div><p id="sayi"></p><div id="oyunlar" class="kartlar"></div></section>
+ <section id="hesabim" class="panel"><h2>Hesabım</h2><p id="durum" role="status">Yükleniyor…</p>
+  <form id="hesap"><input name="ad" placeholder="Ad Soyad (kayıt için)"><select name="rol"><option value="student">Öğrenci</option><option value="teacher">Öğretmen</option></select><input name="email" type="email" placeholder="E-posta" required><input name="sifre" type="password" placeholder="Şifre (en az 8)" minlength="8"><div class="satir"><button value="giris">Giriş yap</button><button value="kayit">Kayıt ol</button><button value="unuttum">Şifremi unuttum</button></div></form>
   <div id="oturum" hidden><p id="kim"></p><button id="cikis">Çıkış</button></div>
-  <form id="yeni" hidden><input name="sifre" type="password" minlength="8" placeholder="Yeni şifre" required><button>Şifreyi kaydet</button></form>
-</section>
-<section id="pro"><h2>Oyunu Öğren Pro</h2><p>Premium oyunlar, reklamsız kullanım, özel testler ve ilerleme takibi.</p><button disabled>Yakında (ödeme henüz yok)</button></section>
-<div id="reklam" hidden></div>
+  <form id="yeni" hidden><input name="sifre" type="password" minlength="8" placeholder="Yeni şifre" required><button>Şifreyi kaydet</button></form></section>
+ <section id="pro" class="panel"><h2>Oyunu Öğren Pro</h2><p>Planlanan: ek oyunlar, reklamsız kullanım, ilerleme analizi.</p><button disabled>Yakında</button></section>
+ <div id="reklam" hidden></div>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="app.js"></script>
+<footer>Oyunu Öğren · Favorilerin ve geçmişin bu cihazda saklanır.</footer>
+<script src="orta.js"></script><script src="katalog.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="app.js?v=2"></script>
 </body></html>
